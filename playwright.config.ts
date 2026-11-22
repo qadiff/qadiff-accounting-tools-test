@@ -8,6 +8,7 @@ const baseURL = `http://127.0.0.1:${Number(port)}`;
 
 export default defineConfig({
   testDir: './specs',
+  workers: 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {

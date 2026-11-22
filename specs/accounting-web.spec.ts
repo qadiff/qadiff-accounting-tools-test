@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { reference, sortedReport, type Lesson } from '../support/reference.js';
 
 interface Statements {
   netIncome: number;
@@ -118,6 +119,10 @@ async function expectRejectedDraft(page: Page, code: string, entryId: string) {
 
 for (const lesson of lessons) {
   test(`${lesson.title}の3表と出典を表示する`, async ({ page, request }) => {
+    const calculation = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/calculate' &&
+      response.request().method() === 'POST' && response.request().postDataJSON().lessonId === lesson.id,
+    );
     await page.goto('/');
     await page.getByTestId(`lesson-${lesson.id}`).click();
     await expect(page.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
@@ -125,7 +130,7 @@ for (const lesson of lessons) {
 
     const response = await request.get('/api/lessons');
     await expect(response).toBeOK();
-    const registeredLessons: { id: string; source: { label: string; url: string } }[] = await response.json();
+    const registeredLessons: Lesson[] = await response.json();
     const selected = registeredLessons.find(({ id }) => id === lesson.id);
     if (!selected) throw new Error(`Missing lesson ${lesson.id}`);
     const sourceUrl = new URL(selected.source.url);
@@ -135,6 +140,9 @@ for (const lesson of lessons) {
     const sourceLink = page.getByTestId('source-link');
     await expect(sourceLink).toHaveAccessibleName(selected.source.label);
     await expect(sourceLink).toHaveAttribute('href', selected.source.url);
+    const report = await calculation;
+    expect(report.status()).toBe(200);
+    expect(sortedReport(await report.json())).toEqual(reference(selected));
   });
 }
 
@@ -173,6 +181,8 @@ test('仕訳を編集し、貸借不一致を修正してから初期状態に�
   await expect(error).toBeHidden();
   await expect(netIncome).toBeVisible();
   await expect(netIncome).toHaveText('120,000');
+  await page.getByTestId('check-example').click();
+  await expect(page.getByTestId('example-result')).toHaveAttribute('data-match', 'true');
 
   await journal.getByTestId('add-entry').click();
   const entry = journal.getByTestId('entry-2');

@@ -1,0 +1,1190 @@
+{
+  "g2c-subsidiary-ledger-review": {
+    "netIncome": "12000",
+    "assets": "53000",
+    "liabilities": "0",
+    "cash": "9000",
+    "operating": "9000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "tokai": "37000",
+      "total": "44000"
+    },
+    "balances": {
+      "trade-receivable": "44000"
+    }
+  },
+  "g2c-bank-reconciliation": {
+    "netIncome": "-500",
+    "assets": "102500",
+    "liabilities": "0",
+    "cash": "102500",
+    "operating": "2500",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "company-adjustment": "2500",
+      "timing-difference": "追加仕訳は不要",
+      "bank-balance": "102500"
+    },
+    "balances": {
+      "bank": "102500"
+    }
+  },
+  "g2c-trading-security-sale": {
+    "netIncome": "3240",
+    "assets": "53240",
+    "liabilities": "0",
+    "cash": "41000",
+    "operating": "-9000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "acquisition": "30600",
+      "gain": "3240"
+    },
+    "balances": {
+      "trading-security": "12240",
+      "security-gain": "-3240"
+    }
+  },
+  "g2c-bond-accrued-interest": {
+    "netIncome": "1200",
+    "assets": "151200",
+    "liabilities": "0",
+    "cash": "32200",
+    "operating": "-117800",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "accrued": "600",
+      "earned": "1200"
+    },
+    "balances": {
+      "trading-security": "119000",
+      "security-interest": "-1200"
+    }
+  },
+  "g2c-trading-security-market": {
+    "netIncome": "1000",
+    "assets": "71000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "net-revaluation": "1000"
+    },
+    "balances": {
+      "trading-security": "71000",
+      "trading-revaluation-loss": "3000"
+    }
+  },
+  "g2c-contract-balance": {
+    "netIncome": "40000",
+    "assets": "55000",
+    "liabilities": "15000",
+    "cash": "15000",
+    "operating": "15000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "first-month": "契約資産",
+      "contract-liability": "15000"
+    },
+    "balances": {
+      "trade-receivable": "40000",
+      "contract-liability": "-15000"
+    }
+  },
+  "g2c-non-operating-notes": {
+    "netIncome": "7000",
+    "assets": "132000",
+    "liabilities": "60000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "purchase-note": "営業外支払手形",
+      "asset-gain": "7000"
+    },
+    "balances": {
+      "nontrade-note": "72000",
+      "nontrade-note-payable": "-60000"
+    }
+  },
+  "g2c-note-renewal": {
+    "netIncome": "1200",
+    "assets": "49200",
+    "liabilities": "0",
+    "cash": "1200",
+    "operating": "1200",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "new-face": "49200"
+    },
+    "balances": {
+      "trade-note": "48000"
+    }
+  },
+  "g2c-note-dishonor": {
+    "netIncome": "0",
+    "assets": "85000",
+    "liabilities": "0",
+    "cash": "8000",
+    "operating": "-2000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "claim": "77000"
+    },
+    "balances": {
+      "dishonored-note": "77000"
+    }
+  },
+  "g2c-card-receivables": {
+    "netIncome": "58200",
+    "assets": "58200",
+    "liabilities": "0",
+    "cash": "58200",
+    "operating": "58200",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "deposit": "58200"
+    },
+    "balances": {
+      "bank": "58200"
+    }
+  },
+  "g2c-transferred-notes": {
+    "netIncome": "-900",
+    "assets": "44100",
+    "liabilities": "0",
+    "cash": "44100",
+    "operating": "44100",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "endorsement": "受取手形",
+      "discount-proceeds": "44100"
+    },
+    "balances": {
+      "note-discount": "900"
+    }
+  },
+  "g2c-electronic-receivable-discount": {
+    "netIncome": "-640",
+    "assets": "31360",
+    "liabilities": "0",
+    "cash": "31360",
+    "operating": "31360",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "proceeds": "31360"
+    },
+    "balances": {
+      "electronic-discount": "640"
+    }
+  },
+  "g2c-receivable-factoring": {
+    "netIncome": "-2000",
+    "assets": "93000",
+    "liabilities": "0",
+    "cash": "93000",
+    "operating": "93000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "transfer-loss": "2000"
+    },
+    "balances": {
+      "receivable-sale-loss": "2000"
+    }
+  },
+  "g2c-allowance-by-risk": {
+    "netIncome": "-10000",
+    "assets": "167000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "trade-expense": "2000",
+      "loan-loss": "8000",
+      "loan-classification": "営業外費用"
+    },
+    "balances": {
+      "allowance-trade": "-3000",
+      "allowance-nontrade": "-8000"
+    }
+  },
+  "g2c-product-warranty": {
+    "netIncome": "-5000",
+    "assets": "16000",
+    "liabilities": "8000",
+    "cash": "16000",
+    "operating": "-4000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "provision": "5000"
+    },
+    "balances": {
+      "warranty": "-8000"
+    }
+  },
+  "g2c-retirement-provision": {
+    "netIncome": "-12000",
+    "assets": "86000",
+    "liabilities": "34000",
+    "cash": "86000",
+    "operating": "-14000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "closing": "34000"
+    },
+    "balances": {
+      "retirement-provision": "-34000"
+    }
+  },
+  "g2c-repair-and-bonus-provisions": {
+    "netIncome": "-31000",
+    "assets": "37000",
+    "liabilities": "28000",
+    "cash": "37000",
+    "operating": "-13000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "repair-excess": "3000",
+      "bonus-accrual": "24000"
+    },
+    "balances": {
+      "repair-provision": "-4000",
+      "bonus-provision": "-24000"
+    }
+  },
+  "g2c-debt-guarantee": {
+    "netIncome": "0",
+    "assets": "30000",
+    "liabilities": "0",
+    "cash": "30000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "disclosure": "内容と金額を偶発債務として注記",
+      "amount": "80000",
+      "memorandum": "保証債務見返"
+    },
+    "balances": {
+      "cash": "30000"
+    }
+  },
+  "g2c-monthly-cost-periodic": {
+    "netIncome": "-64000",
+    "assets": "23000",
+    "liabilities": "69000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "net-purchases": "69000",
+      "monthly-cost": "64000"
+    },
+    "balances": {
+      "purchase": "64000",
+      "begin-stock": "23000"
+    }
+  },
+  "g2c-perpetual-cost-of-sales": {
+    "netIncome": "24000",
+    "assets": "84000",
+    "liabilities": "60000",
+    "cash": "60000",
+    "operating": "60000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "transfer": "36000",
+      "remaining": "24000"
+    },
+    "balances": {
+      "stock": "24000",
+      "cogs": "36000"
+    }
+  },
+  "g2c-weighted-average-inventory": {
+    "netIncome": "10500",
+    "assets": "40500",
+    "liabilities": "22000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "unit-cost": "500",
+      "inventory": "12500"
+    },
+    "balances": {
+      "stock": "12500",
+      "cogs": "17500"
+    }
+  },
+  "g2c-inventory-shortage-and-valuation": {
+    "netIncome": "-6020",
+    "assets": "28980",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "shrinkage": "2800",
+      "write-down": "3220"
+    },
+    "balances": {
+      "stock": "28980",
+      "inventory-shrink": "2800",
+      "inventory-write-down": "3220"
+    }
+  },
+  "g2c-goods-revenue-timing": {
+    "netIncome": "19000",
+    "assets": "48000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "inspection": "4月2日",
+      "delivery": "3月31日",
+      "shipment": "3月30日"
+    },
+    "balances": {
+      "trade-receivable": "48000",
+      "cogs": "29000"
+    }
+  },
+  "g2c-recognize-services-as-delivered": {
+    "netIncome": "31000",
+    "assets": "111000",
+    "liabilities": "80000",
+    "cash": "111000",
+    "operating": "111000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "revenue": "40000",
+      "service-margin": "31000"
+    },
+    "balances": {
+      "contract-liability": "-80000",
+      "service-sales": "-40000",
+      "service-cost": "9000"
+    }
+  },
+  "g2c-separate-promises": {
+    "netIncome": "22000",
+    "assets": "90000",
+    "liabilities": "30000",
+    "cash": "90000",
+    "operating": "90000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "product": "60000",
+      "unperformed": "30000"
+    },
+    "balances": {
+      "contract-liability": "-30000",
+      "sales": "-60000"
+    }
+  },
+  "g2c-variable-sale-rebate": {
+    "netIncome": "30000",
+    "assets": "80000",
+    "liabilities": "4000",
+    "cash": "80000",
+    "operating": "80000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "recognized": "76000",
+      "refund-account": "返金負債"
+    },
+    "balances": {
+      "refund-liability": "-4000",
+      "sales": "-76000"
+    }
+  },
+  "g2c-installment-equipment": {
+    "netIncome": "-6000",
+    "assets": "234000",
+    "liabilities": "90000",
+    "cash": "54000",
+    "operating": "-6000",
+    "investing": "-90000",
+    "financing": "0",
+    "answers": {
+      "interest": "6000"
+    },
+    "balances": {
+      "long-payable": "-90000",
+      "equipment": "180000"
+    }
+  },
+  "g2c-direct-compression": {
+    "netIncome": "0",
+    "assets": "200000",
+    "liabilities": "0",
+    "cash": "88000",
+    "operating": "0",
+    "investing": "-112000",
+    "financing": "0",
+    "answers": {
+      "compressed-book-value": "112000"
+    },
+    "balances": {
+      "equipment": "112000",
+      "compression-loss": "48000"
+    }
+  },
+  "g2c-midyear-equipment-sale": {
+    "netIncome": "-28000",
+    "assets": "82000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "at-sale": "90000",
+      "sale-loss": "8000"
+    },
+    "balances": {
+      "disposal-receivable": "82000",
+      "asset-sale-loss": "8000"
+    }
+  },
+  "g2c-equipment-retirement": {
+    "netIncome": "-17000",
+    "assets": "8000",
+    "liabilities": "0",
+    "cash": "8000",
+    "operating": "0",
+    "investing": "-2000",
+    "financing": "0",
+    "answers": {
+      "book-value": "15000",
+      "total-loss": "17000"
+    },
+    "balances": {
+      "asset-removal-loss": "15000",
+      "asset-removal-cost": "2000"
+    }
+  },
+  "g2c-construction-advance": {
+    "netIncome": "0",
+    "assets": "300000",
+    "liabilities": "0",
+    "cash": "60000",
+    "operating": "0",
+    "investing": "-240000",
+    "financing": "0",
+    "answers": {
+      "before-completion": "建設仮勘定",
+      "building-cost": "240000"
+    },
+    "balances": {
+      "building": "240000"
+    }
+  },
+  "g2c-declining-balance-register": {
+    "netIncome": "-28800",
+    "assets": "115200",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "depreciation-a": "16800",
+      "posting-method": "備品",
+      "register": "115200"
+    },
+    "balances": {
+      "equipment": "115200",
+      "depreciation": "28800"
+    }
+  },
+  "g2c-units-of-production": {
+    "netIncome": "-36000",
+    "assets": "204000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "depreciation": "36000"
+    },
+    "balances": {
+      "machine": "240000",
+      "accum-machine": "-36000"
+    }
+  },
+  "g2c-self-use-software": {
+    "netIncome": "-36000",
+    "assets": "184000",
+    "liabilities": "0",
+    "cash": "40000",
+    "operating": "0",
+    "investing": "-180000",
+    "financing": "0",
+    "answers": {
+      "in-progress": "ソフトウェア仮勘定",
+      "closing": "144000"
+    },
+    "balances": {
+      "software": "144000"
+    }
+  },
+  "g2c-patents-asset-register": {
+    "netIncome": "-36000",
+    "assets": "178000",
+    "liabilities": "0",
+    "cash": "50000",
+    "operating": "0",
+    "investing": "-100000",
+    "financing": "0",
+    "answers": {
+      "patent": "20000",
+      "register": "128000"
+    },
+    "balances": {
+      "patent": "80000",
+      "software": "48000"
+    }
+  },
+  "g2c-held-to-maturity": {
+    "netIncome": "6600",
+    "assets": "206600",
+    "liabilities": "0",
+    "cash": "32600",
+    "operating": "3600",
+    "investing": "-171000",
+    "financing": "0",
+    "answers": {
+      "amortization": "3000",
+      "interest": "6600"
+    },
+    "balances": {
+      "held-maturity": "174000",
+      "security-interest": "-6600"
+    }
+  },
+  "g2c-subsidiary-and-affiliate-shares": {
+    "netIncome": "4000",
+    "assets": "204000",
+    "liabilities": "0",
+    "cash": "78000",
+    "operating": "4000",
+    "investing": "-126000",
+    "financing": "0",
+    "answers": {
+      "closing-cost": "126000",
+      "classification": "関連会社株式"
+    },
+    "balances": {
+      "subsidiary-stock": "86000",
+      "affiliate-stock": "40000"
+    }
+  },
+  "g2c-long-prepayments": {
+    "netIncome": "-24000",
+    "assets": "96000",
+    "liabilities": "0",
+    "cash": "24000",
+    "operating": "-96000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "current": "24000",
+      "noncurrent": "48000"
+    },
+    "balances": {
+      "long-prepaid": "48000",
+      "maintenance-prepaid": "24000"
+    }
+  },
+  "g2c-finance-lease-gross": {
+    "netIncome": "-36000",
+    "assets": "126000",
+    "liabilities": "72000",
+    "cash": "54000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "-36000",
+    "answers": {
+      "recognition": "108000"
+    },
+    "balances": {
+      "lease-liability": "-72000",
+      "accum-lease": "-36000"
+    }
+  },
+  "g2c-finance-lease-net": {
+    "netIncome": "-44000",
+    "assets": "136000",
+    "liabilities": "80000",
+    "cash": "56000",
+    "operating": "-4000",
+    "investing": "0",
+    "financing": "-40000",
+    "answers": {
+      "first-interest": "4000",
+      "after-payment": "80000"
+    },
+    "balances": {
+      "lease-liability": "-80000",
+      "interest-expense": "4000"
+    }
+  },
+  "g2c-operating-lease-rent": {
+    "netIncome": "-36000",
+    "assets": "29000",
+    "liabilities": "0",
+    "cash": "29000",
+    "operating": "-36000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "debit": "支払リース料",
+      "rent": "36000"
+    },
+    "balances": {
+      "rent": "36000"
+    }
+  },
+  "g2c-foreign-sales-and-purchases": {
+    "netIncome": "29000",
+    "assets": "72500",
+    "liabilities": "43500",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "sale-yen": "70000",
+      "net-fx": "1000"
+    },
+    "balances": {
+      "foreign-receivable": "72500",
+      "foreign-payable": "-43500"
+    }
+  },
+  "g2c-settlement-foreign-receivable": {
+    "netIncome": "-1600",
+    "assets": "57200",
+    "liabilities": "0",
+    "cash": "57200",
+    "operating": "57200",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "fx-difference": "1600"
+    },
+    "balances": {
+      "fx-loss": "1600"
+    }
+  },
+  "g2c-forward-exchange-allocation": {
+    "netIncome": "-87000",
+    "assets": "13000",
+    "liabilities": "0",
+    "cash": "13000",
+    "operating": "-87000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "amount": "87000",
+      "fx": "1800"
+    },
+    "balances": {
+      "fx-loss": "1800"
+    }
+  },
+  "g2c-research-formation-opening": {
+    "netIncome": "-70000",
+    "assets": "30000",
+    "liabilities": "0",
+    "cash": "30000",
+    "operating": "-70000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "research": "研究開発費",
+      "opening": "開業費"
+    },
+    "balances": {
+      "research": "40000",
+      "formation-expense": "18000",
+      "opening-expense": "12000"
+    }
+  },
+  "g2c-income-tax-accrual": {
+    "netIncome": "102000",
+    "assets": "236000",
+    "liabilities": "34000",
+    "cash": "236000",
+    "operating": "136000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "taxable-income": "160000",
+      "balance-due": "34000"
+    },
+    "balances": {
+      "corporate-tax": "48000",
+      "tax-payable": "-34000"
+    }
+  },
+  "g2c-consumption-tax-closing": {
+    "netIncome": "50000",
+    "assets": "132000",
+    "liabilities": "82000",
+    "cash": "132000",
+    "operating": "132000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "vat-due": "5000"
+    },
+    "balances": {
+      "trade-payable": "-77000",
+      "vat-payable": "-5000"
+    }
+  },
+  "g2c-deferred-tax-provision": {
+    "netIncome": "-7000",
+    "assets": "93000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "dta": "3000"
+    },
+    "balances": {
+      "deferred-tax-asset": "3000",
+      "tax-adjustment": "-3000"
+    }
+  },
+  "g2c-deferred-tax-depreciation": {
+    "netIncome": "-23000",
+    "assets": "100000",
+    "liabilities": "3000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "future-tax": "将来加算一時差異",
+      "dtl": "3000"
+    },
+    "balances": {
+      "deferred-tax-liability": "-3000"
+    }
+  },
+  "g2c-securities-valuation-full-equity": {
+    "netIncome": "0",
+    "assets": "94000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "fair-values": "94000",
+      "negative-change": "その他有価証券評価差額金"
+    },
+    "balances": {
+      "other-security": "94000",
+      "fair-value-reserve": "-14000"
+    }
+  },
+  "g2c-deferred-tax-securities": {
+    "netIncome": "0",
+    "assets": "90000",
+    "liabilities": "6000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "deferred-tax": "6000",
+      "after-tax": "14000"
+    },
+    "balances": {
+      "fair-value-reserve": "-14000",
+      "deferred-tax-liability": "-6000"
+    }
+  },
+  "g2c-insured-asset-fire": {
+    "netIncome": "-9000",
+    "assets": "31000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "suspense": "未決算",
+      "final-loss": "9000"
+    },
+    "balances": {
+      "fire-loss": "9000",
+      "disposal-receivable": "31000"
+    }
+  },
+  "g2c-closing-reports": {
+    "netIncome": "33000",
+    "assets": "303000",
+    "liabilities": "108000",
+    "cash": "113000",
+    "operating": "-7000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "trial-balance": "400000",
+      "ordinary-profit": "33000",
+      "current-liabilities": "48000",
+      "report-format": "販売費及び一般管理費"
+    },
+    "balances": {
+      "wages-payable": "-6000",
+      "accum-equipment": "-50000"
+    }
+  },
+  "g2c-manufacturing-company-close": {
+    "netIncome": "27000",
+    "assets": "157000",
+    "liabilities": "0",
+    "cash": "20000",
+    "operating": "-80000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "completed-cost": "75000",
+      "cost-of-sales": "68000"
+    },
+    "balances": {
+      "work-in-process": "17000",
+      "finished-goods": "25000"
+    }
+  },
+  "g2c-incorporation-and-issue": {
+    "netIncome": "0",
+    "assets": "200000",
+    "liabilities": "0",
+    "cash": "200000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "200000",
+    "answers": {
+      "initial-capital": "80000",
+      "funded-capital": "140000",
+      "capital-reserve": "60000"
+    },
+    "balances": {
+      "capital": "-140000",
+      "capital-reserve": "-60000"
+    }
+  },
+  "g2c-dividend-and-reserve-limit": {
+    "netIncome": "0",
+    "assets": "163000",
+    "liabilities": "0",
+    "cash": "163000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "-30000",
+    "answers": {
+      "reserve": "2000",
+      "earnings-after": "38000"
+    },
+    "balances": {
+      "earnings-reserve": "-10000",
+      "earnings": "-38000"
+    }
+  },
+  "g2c-appropriation-and-equity-amounts": {
+    "netIncome": "0",
+    "assets": "175000",
+    "liabilities": "0",
+    "cash": "175000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "retained": "43000",
+      "surplus-source": "その他資本剰余金",
+      "equity-in-total": "175000"
+    },
+    "balances": {
+      "voluntary-reserve": "-12000",
+      "other-capital-surplus": "-7000",
+      "capital-reserve": "-13000"
+    }
+  },
+  "g2c-equity-changes-worksheet": {
+    "netIncome": "18000",
+    "assets": "200000",
+    "liabilities": "0",
+    "cash": "126000",
+    "operating": "18000",
+    "investing": "0",
+    "financing": "18000",
+    "answers": {
+      "retained-earnings": "56000",
+      "net-assets": "200000",
+      "outside-shareholders-equity": "その他有価証券評価差額金"
+    },
+    "balances": {
+      "earnings": "-38000",
+      "fair-value-reserve": "-14000",
+      "capital": "-130000"
+    }
+  },
+  "g2c-merger-and-goodwill": {
+    "netIncome": "-6000",
+    "assets": "364000",
+    "liabilities": "85000",
+    "cash": "60000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "identifiable-net": "145000",
+      "goodwill": "30000"
+    },
+    "balances": {
+      "goodwill": "24000",
+      "capital": "-285000"
+    }
+  },
+  "g2c-branch-internal-transfer": {
+    "netIncome": "0",
+    "assets": "130000",
+    "liabilities": "25000",
+    "cash": "105000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "purpose": "拠点ごとに取引と成績を把握する",
+      "head-debit": "支店",
+      "branch-cash": "40000"
+    },
+    "balances": {
+      "branch-account": "25000",
+      "head-account": "-25000",
+      "head-cash": "65000",
+      "branch-cash": "40000"
+    }
+  },
+  "g2c-head-office-branch-close": {
+    "netIncome": "68000",
+    "assets": "258000",
+    "liabilities": "21000",
+    "cash": "171000",
+    "operating": "64000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "combined-profit": "68000",
+      "remaining-liability": "外部買掛金21,000円"
+    },
+    "balances": {
+      "branch-receivable": "50000",
+      "head-cash": "145000",
+      "branch-cash": "26000"
+    }
+  },
+  "g2c-initial-consolidation": {
+    "netIncome": "-4000",
+    "assets": "326000",
+    "liabilities": "50000",
+    "cash": "144000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "acquisition-goodwill": "16000",
+      "acquisition-minority": "30000",
+      "ending-goodwill": "12000"
+    },
+    "balances": {
+      "goodwill": "12000",
+      "minority": "-30000"
+    }
+  },
+  "g2c-subsidiary-profit-dividends": {
+    "netIncome": "50000",
+    "assets": "147000",
+    "liabilities": "0",
+    "cash": "147000",
+    "operating": "50000",
+    "investing": "0",
+    "financing": "-3000",
+    "answers": {
+      "minority-income": "10000",
+      "parent-dividend": "12000",
+      "closing-minority": "27000"
+    },
+    "balances": {
+      "minority": "-27000",
+      "minority-allocation": "10000"
+    }
+  },
+  "g2c-intercompany-loans-and-interest": {
+    "netIncome": "20000",
+    "assets": "120000",
+    "liabilities": "0",
+    "cash": "120000",
+    "operating": "20000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "suppressed-balance": "40000",
+      "eliminate-credit": "支払利息"
+    },
+    "balances": {
+      "sales": "-20000",
+      "bank": "120000"
+    }
+  },
+  "g2c-downstream-inventory": {
+    "netIncome": "44000",
+    "assets": "104000",
+    "liabilities": "0",
+    "cash": "84000",
+    "operating": "84000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "internal-sales": "90000",
+      "unrealized": "10000",
+      "minority-effect": "この消去による影響は0円"
+    },
+    "balances": {
+      "stock": "20000",
+      "cogs": "40000"
+    }
+  },
+  "g2c-upstream-inventory": {
+    "netIncome": "36000",
+    "assets": "126000",
+    "liabilities": "0",
+    "cash": "106000",
+    "operating": "66000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "subsidiary-adjusted-profit": "15000",
+      "traffic-to-minority": "3000"
+    },
+    "balances": {
+      "stock": "20000",
+      "minority": "-13000",
+      "cogs": "30000"
+    }
+  },
+  "g2c-upstream-land": {
+    "netIncome": "0",
+    "assets": "80000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "profit-elimination": "30000",
+      "allocation": "6000"
+    },
+    "balances": {
+      "land": "80000",
+      "minority": "-10000"
+    }
+  },
+  "g2c-inventory-profit-next-year": {
+    "netIncome": "50000",
+    "assets": "190000",
+    "liabilities": "0",
+    "cash": "190000",
+    "operating": "110000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "opening-account": "期首繰越利益剰余金",
+      "consolidated-cost": "60000",
+      "consolidated-income": "50000"
+    },
+    "balances": {
+      "earnings": "-40000",
+      "cogs": "60000"
+    }
+  },
+  "g2c-branch-inventory-at-cost": {
+    "netIncome": "40000",
+    "assets": "170000",
+    "liabilities": "0",
+    "cash": "70000",
+    "operating": "70000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "branch-stock": "25000",
+      "sale-recognition": "支店"
+    },
+    "balances": {
+      "head-inventory": "75000",
+      "branch-inventory": "25000",
+      "branch-sales": "-70000"
+    }
+  },
+  "g2c-second-year-consolidated-worksheet": {
+    "netIncome": "77000",
+    "assets": "421000",
+    "liabilities": "50000",
+    "cash": "233000",
+    "operating": "83000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "initial-goodwill": "30000",
+      "opening-earnings": "58000",
+      "parent-net-income": "70000",
+      "minority-ending": "43000",
+      "consolidated-assets": "421000"
+    },
+    "balances": {
+      "earnings": "-58000",
+      "goodwill": "18000",
+      "minority": "-43000",
+      "minority-allocation": "7000"
+    }
+  }
+}

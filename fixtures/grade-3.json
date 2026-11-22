@@ -1,0 +1,758 @@
+{
+  "g3-basic-equation": {
+    "netIncome": "21000",
+    "assets": "181000",
+    "liabilities": "40000",
+    "cash": "181000",
+    "operating": "21000",
+    "investing": "0",
+    "financing": "40000",
+    "answers": {
+      "equity": "141000",
+      "elements": "資産増加・負債減少・資本減少・費用発生",
+      "classify": "負債・資本・収益・費用",
+      "transaction": "交換取引",
+      "balanced": "借方 広告宣伝費6,000円／貸方 現金6,000円"
+    },
+    "balances": {
+      "sales": "-27000",
+      "advertising": "6000",
+      "capital": "-120000"
+    }
+  },
+  "g3-posting-to-ledger": {
+    "netIncome": "5600",
+    "assets": "21600",
+    "liabilities": "0",
+    "cash": "21600",
+    "operating": "5600",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "journal": "仕訳帳",
+      "book": "現金出納帳",
+      "balance": "21600"
+    },
+    "balances": {
+      "cash": "21600",
+      "fee": "-7200",
+      "communications": "1600"
+    }
+  },
+  "g3-receipts-and-vouchers": {
+    "netIncome": "35100",
+    "assets": "60100",
+    "liabilities": "0",
+    "cash": "49600",
+    "operating": "24600",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "type": "入金・出金・振替",
+      "evidence": "請求書控えC",
+      "summary": "37500",
+      "mixed": "現金分は入金伝票・掛代金は振替伝票"
+    },
+    "balances": {
+      "cash": "49600",
+      "ar": "10500",
+      "sales": "-37500"
+    }
+  },
+  "g3-checks-and-bank-accounts": {
+    "netIncome": "0",
+    "assets": "84000",
+    "liabilities": "0",
+    "cash": "84000",
+    "operating": "4000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "received-check": "現金",
+      "cash-items": "紙幣と受け取った他人振出小切手",
+      "bank-a": "44000",
+      "bank-b": "10000"
+    },
+    "balances": {
+      "cash": "8000",
+      "checking-a": "44000",
+      "checking-b": "10000",
+      "bank": "22000",
+      "ar": "0",
+      "ap": "0"
+    }
+  },
+  "g3-cash-count": {
+    "netIncome": "-900",
+    "assets": "51100",
+    "liabilities": "0",
+    "cash": "51100",
+    "operating": "-900",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "loss": "300",
+      "surplus": "雑益"
+    },
+    "balances": {
+      "cash-difference": "0",
+      "communications": "600",
+      "misc-loss": "300"
+    }
+  },
+  "g3-petty-cash-float": {
+    "netIncome": "-4250",
+    "assets": "55750",
+    "liabilities": "0",
+    "cash": "55750",
+    "operating": "-4250",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "top-up": "4250",
+      "classification": "通信費の支払1,850円"
+    },
+    "balances": {
+      "cash": "37750",
+      "petty": "18000"
+    }
+  },
+  "g3-subledgers": {
+    "netIncome": "-5000",
+    "assets": "96000",
+    "liabilities": "27000",
+    "cash": "80000",
+    "operating": "10000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "ar-maple": "7000",
+      "ap-total": "27000"
+    },
+    "balances": {
+      "ar": "16000",
+      "ap": "-27000"
+    }
+  },
+  "g3-loans-and-interest": {
+    "netIncome": "-200",
+    "assets": "179800",
+    "liabilities": "30000",
+    "cash": "179800",
+    "operating": "-200",
+    "investing": "0",
+    "financing": "30000",
+    "answers": {
+      "loan-balance": "30000",
+      "interest-net": "-200"
+    },
+    "balances": {
+      "lending": "0",
+      "borrowing": "-30000",
+      "interest-income": "-600",
+      "interest-expense": "800"
+    }
+  },
+  "g3-equipment-on-credit": {
+    "netIncome": "3000",
+    "assets": "100000",
+    "liabilities": "0",
+    "cash": "67000",
+    "operating": "0",
+    "investing": "-23000",
+    "financing": "0",
+    "answers": {
+      "acquisition-cost": "33000",
+      "credit-classification": "未収入金・未払金",
+      "sale-loss": "1000"
+    },
+    "balances": {
+      "equipment": "33000",
+      "accum-dep": "0",
+      "other-ar": "0",
+      "other-ap": "0",
+      "gain-on-sale": "-3000"
+    }
+  },
+  "g3-product-advances": {
+    "netIncome": "17000",
+    "assets": "113000",
+    "liabilities": "16000",
+    "cash": "84000",
+    "operating": "4000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "purchase-rest": "16000",
+      "sale-rest": "29000",
+      "when-revenue": "前受金"
+    },
+    "balances": {
+      "advance-paid": "0",
+      "advance-received": "0",
+      "ap": "-16000",
+      "ar": "29000"
+    }
+  },
+  "g3-employee-balances": {
+    "netIncome": "-39600",
+    "assets": "60400",
+    "liabilities": "0",
+    "cash": "60400",
+    "operating": "-39600",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "net-pay": "30600",
+      "benefits": "3600",
+      "employee-advance": "資産"
+    },
+    "balances": {
+      "reimbursable": "0",
+      "withheld": "0",
+      "salaries": "36000",
+      "payroll-benefits": "3600"
+    }
+  },
+  "g3-temporary-amounts": {
+    "netIncome": "-6700",
+    "assets": "93300",
+    "liabilities": "0",
+    "cash": "93300",
+    "operating": "8300",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "remainder": "1300",
+      "identified": "借方 仮受金／貸方 売掛金"
+    },
+    "balances": {
+      "suspense-paid": "0",
+      "suspense-received": "0",
+      "ar": "0",
+      "cash": "33300",
+      "bank": "60000"
+    }
+  },
+  "g3-gift-vouchers": {
+    "netIncome": "12000",
+    "assets": "23000",
+    "liabilities": "0",
+    "cash": "23000",
+    "operating": "12000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "pending": "8000",
+      "settlement": "借方 普通預金／貸方 受取商品券"
+    },
+    "balances": {
+      "gift-card": "0",
+      "cash": "15000",
+      "bank": "8000"
+    }
+  },
+  "g3-lease-security-deposit": {
+    "netIncome": "0",
+    "assets": "75000",
+    "liabilities": "0",
+    "cash": "75000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "account": "差入保証金",
+      "cash-after-deposit": "40000"
+    },
+    "balances": {
+      "deposit": "0",
+      "bank": "75000"
+    }
+  },
+  "g3-promissory-notes": {
+    "netIncome": "0",
+    "assets": "82000",
+    "liabilities": "0",
+    "cash": "82000",
+    "operating": "6000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "incoming-note": "受取手形",
+      "outgoing-note": "支払手形",
+      "payment-register": "支払手形記入帳",
+      "bank-after-collection": "100000"
+    },
+    "balances": {
+      "ar": "0",
+      "ap": "0",
+      "notes-ar": "0",
+      "notes-ap": "0",
+      "checking-a": "82000"
+    }
+  },
+  "g3-electronically-recorded-claims": {
+    "netIncome": "0",
+    "assets": "71000",
+    "liabilities": "11000",
+    "cash": "59000",
+    "operating": "5000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "remaining-ar": "12000",
+      "debtor": "電子記録債務",
+      "creditor": "電子記録債権"
+    },
+    "balances": {
+      "ar": "12000",
+      "ap": "-11000",
+      "e-ar": "0",
+      "e-ap": "0"
+    }
+  },
+  "g3-notes-for-money-lent-or-borrowed": {
+    "netIncome": "0",
+    "assets": "58000",
+    "liabilities": "18000",
+    "cash": "58000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "18000",
+    "answers": {
+      "cash-loan": "手形貸付金・手形借入金",
+      "debt": "18000"
+    },
+    "balances": {
+      "note-lending": "0",
+      "note-borrowing": "-18000"
+    }
+  },
+  "g3-credit-card-sale": {
+    "netIncome": "35280",
+    "assets": "59280",
+    "liabilities": "0",
+    "cash": "59280",
+    "operating": "35280",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "fee": "720",
+      "net-receivable": "35280"
+    },
+    "balances": {
+      "card-ar": "0",
+      "card-fee": "720",
+      "sales": "-36000"
+    }
+  },
+  "g3-allowance-estimate": {
+    "netIncome": "-1800",
+    "assets": "147000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "required": "3000",
+      "addition": "1800",
+      "net-receivable": "147000"
+    },
+    "balances": {
+      "allowance": "-3000",
+      "allowance-charge": "1800",
+      "ar": "110000",
+      "notes-ar": "40000"
+    }
+  },
+  "g3-bad-debt-and-recovery": {
+    "netIncome": "-500",
+    "assets": "22500",
+    "liabilities": "0",
+    "cash": "22500",
+    "operating": "2500",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "loss": "8000",
+      "recovered": "償却債権取立益"
+    },
+    "balances": {
+      "ar": "0",
+      "allowance": "0",
+      "bad-debt": "8000",
+      "recover": "-2500"
+    }
+  },
+  "g3-three-account-inventory": {
+    "netIncome": "37000",
+    "assets": "155000",
+    "liabilities": "0",
+    "cash": "134000",
+    "operating": "34000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "cost": "40000",
+      "gross-margin": "37000",
+      "ending-inventory-journal": "仕入"
+    },
+    "balances": {
+      "inventory": "21000",
+      "purchases": "40000",
+      "sales": "-77000"
+    }
+  },
+  "g3-merchandise-returns": {
+    "netIncome": "33000",
+    "assets": "123000",
+    "liabilities": "50000",
+    "cash": "40000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "purchases": "50000",
+      "sales": "77000",
+      "returns": "買掛金・売掛金"
+    },
+    "balances": {
+      "purchases": "44000",
+      "sales": "-77000",
+      "inventory": "6000",
+      "ap": "-50000",
+      "ar": "77000"
+    }
+  },
+  "g3-fifo-inventory": {
+    "netIncome": "7340",
+    "assets": "52140",
+    "liabilities": "0",
+    "cash": "47800",
+    "operating": "7800",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "outgoing-cost": "9760",
+      "ending-balance": "4340"
+    },
+    "balances": {
+      "inventory": "4340",
+      "purchases": "9760"
+    }
+  },
+  "g3-moving-average-inventory": {
+    "netIncome": "6350",
+    "assets": "49350",
+    "liabilities": "0",
+    "cash": "43050",
+    "operating": "3050",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "first-unit": "380",
+      "second-unit": "420",
+      "closing-inventory": "6300"
+    },
+    "balances": {
+      "inventory": "6300",
+      "purchases": "9900",
+      "sales": "-16250"
+    }
+  },
+  "g3-fixed-asset-register": {
+    "netIncome": "-33000",
+    "assets": "189000",
+    "liabilities": "0",
+    "cash": "60000",
+    "operating": "0",
+    "investing": "-90000",
+    "financing": "0",
+    "answers": {
+      "new-depreciation": "9000",
+      "register-value": "81000",
+      "credit": "備品減価償却累計額"
+    },
+    "balances": {
+      "equipment": "210000",
+      "accum-dep": "-81000",
+      "depreciation": "33000"
+    }
+  },
+  "g3-operating-accounts": {
+    "netIncome": "10500",
+    "assets": "110500",
+    "liabilities": "0",
+    "cash": "110500",
+    "operating": "10500",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "land": "受取地代",
+      "building": "支払家賃",
+      "other-expense": "8500"
+    },
+    "balances": {
+      "rent-income": "-23000",
+      "land-income": "-14000",
+      "rent-expense": "11000",
+      "land-expense": "7000",
+      "misc-expense": "300"
+    }
+  },
+  "g3-property-tax-expense": {
+    "netIncome": "-8600",
+    "assets": "117400",
+    "liabilities": "0",
+    "cash": "63400",
+    "operating": "-8600",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "expense": "租税公課",
+      "cash": "63400"
+    },
+    "balances": {
+      "tax-expense": "8600",
+      "bank": "63400"
+    }
+  },
+  "g3-corporate-tax-settlement": {
+    "netIncome": "81400",
+    "assets": "208000",
+    "liabilities": "26600",
+    "cash": "208000",
+    "operating": "108000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "payable": "26600",
+      "after-tax": "81400"
+    },
+    "balances": {
+      "income-tax-prepaid": "0",
+      "income-tax-payable": "-26600",
+      "income-tax": "38600"
+    }
+  },
+  "g3-consumption-tax-exclusive": {
+    "netIncome": "20000",
+    "assets": "107000",
+    "liabilities": "2000",
+    "cash": "107000",
+    "operating": "22000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "sales-tax": "5000",
+      "tax-payable": "2000",
+      "tax-exclusive": "売上50,000円と仮受消費税5,000円"
+    },
+    "balances": {
+      "vat-in": "0",
+      "vat-out": "0",
+      "vat-payable": "-2000",
+      "sales": "-50000",
+      "purchases": "30000"
+    }
+  },
+  "g3-overdraft-at-close": {
+    "netIncome": "0",
+    "assets": "30000",
+    "liabilities": "5000",
+    "cash": "0",
+    "operating": "-21000",
+    "investing": "0",
+    "financing": "5000",
+    "answers": {
+      "overdraft": "5000",
+      "journal": "借方 当座預金／貸方 当座借越"
+    },
+    "balances": {
+      "checking-a": "0",
+      "overdraft": "-5000",
+      "ap": "0"
+    }
+  },
+  "g3-supplies-at-close": {
+    "netIncome": "-4650",
+    "assets": "19350",
+    "liabilities": "0",
+    "cash": "17600",
+    "operating": "-6400",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "consumed": "4650",
+      "ending-asset": "貯蔵品"
+    },
+    "balances": {
+      "supplies": "1750",
+      "communications": "4650"
+    }
+  },
+  "g3-prepaid-and-deferred-monthly": {
+    "netIncome": "5000",
+    "assets": "107000",
+    "liabilities": "22000",
+    "cash": "95000",
+    "operating": "15000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "prepaid": "12000",
+      "deferred": "22000",
+      "monthly-income": "5000"
+    },
+    "balances": {
+      "prepaid-insurance": "12000",
+      "unearned-rent": "-22000",
+      "rent-income": "-11000",
+      "insurance": "6000"
+    }
+  },
+  "g3-accrued-income-expenses": {
+    "netIncome": "3600",
+    "assets": "89600",
+    "liabilities": "56000",
+    "cash": "80000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "interest": "6000",
+      "rent": "未収家賃",
+      "interest-credit": "未払利息"
+    },
+    "balances": {
+      "accrued-rent": "9600",
+      "accrued-interest": "-6000",
+      "interest-expense": "6000"
+    }
+  },
+  "g3-trial-balance-totals": {
+    "netIncome": "8800",
+    "assets": "28800",
+    "liabilities": "0",
+    "cash": "28800",
+    "operating": "8800",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "debit-totals": "35200",
+      "balance-totals": "32000",
+      "balanced-error": "仕訳1件の貸借両側の転記漏れ"
+    },
+    "balances": {
+      "cash": "28800",
+      "fee": "-12000",
+      "communications": "3200"
+    }
+  },
+  "g3-eight-column-worksheet": {
+    "netIncome": "400",
+    "assets": "85400",
+    "liabilities": "31000",
+    "cash": "76000",
+    "operating": "24000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "columns": "試算表・修正記入・損益計算書・貸借対照表",
+      "adjusted-purchases": "25000",
+      "adjusted-debit": "115000",
+      "profit-placement": "損益計算書欄の借方・貸借対照表欄の貸方"
+    },
+    "balances": {
+      "inventory": "8000",
+      "purchases": "25000",
+      "supplies": "1400",
+      "communications": "4600",
+      "ap": "-31000"
+    }
+  },
+  "g3-closing-and-carryforward": {
+    "netIncome": "7800",
+    "assets": "80800",
+    "liabilities": "17000",
+    "cash": "68800",
+    "operating": "20800",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "revenue": "借方 受取手数料／貸方 損益",
+      "expense": "損益10,200円",
+      "retained": "13800",
+      "net-loss": "借方 繰越利益剰余金／貸方 損益",
+      "ledger": "次期繰越",
+      "subsidiary": "12000"
+    },
+    "balances": {
+      "ar": "12000",
+      "retained": "-6000",
+      "other-ap": "-3000"
+    }
+  },
+  "g3-incorporation-and-new-shares": {
+    "netIncome": "0",
+    "assets": "246000",
+    "liabilities": "0",
+    "cash": "246000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "246000",
+    "answers": {
+      "startup": "170000",
+      "capital": "246000",
+      "activity": "財務活動"
+    },
+    "balances": {
+      "capital": "-246000",
+      "bank": "246000"
+    }
+  },
+  "g3-dividends-and-legal-reserve": {
+    "netIncome": "0",
+    "assets": "68000",
+    "liabilities": "0",
+    "cash": "68000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "-12000",
+    "answers": {
+      "retained": "14800",
+      "reserve": "3200",
+      "pay-dividend": "未払配当金"
+    },
+    "balances": {
+      "dividend-payable": "0",
+      "retained": "-14800",
+      "reserve": "-3200"
+    }
+  },
+  "g3-integrated-final-statements": {
+    "netIncome": "32000",
+    "assets": "217000",
+    "liabilities": "78000",
+    "cash": "132000",
+    "operating": "28000",
+    "investing": "-39000",
+    "financing": "50000",
+    "answers": {
+      "profit": "32000",
+      "balance-sheet-total": "217000",
+      "equity": "139000",
+      "closing-cash": "132000"
+    },
+    "balances": {
+      "bank": "132000",
+      "ar": "34000",
+      "ap": "-28000",
+      "inventory": "15000",
+      "equipment": "39000",
+      "accum-dep": "-3000",
+      "borrowing": "-50000"
+    }
+  }
+}

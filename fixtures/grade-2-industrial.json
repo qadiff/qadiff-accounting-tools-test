@@ -1,0 +1,803 @@
+{
+  "g2i-factory-basics": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "stage": "製造活動",
+      "center": "コスト・センター",
+      "system": "完全工業簿記",
+      "standards": "原価計算基準"
+    }
+  },
+  "g2i-cost-classification": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "direct": "37800",
+      "expenses": "10200",
+      "true-cost": "製造に投入したとき"
+    }
+  },
+  "g2i-product-period-cost": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "total": "91000",
+      "period": "当期の販売費及び一般管理費",
+      "loss": "災害による設備の除却損"
+    }
+  },
+  "g2i-cost-measurement": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "actual": "14500",
+      "planned": "112000",
+      "behavior": "工場の家賃"
+    }
+  },
+  "g2i-costing-procedure": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "routine": "原価計算制度",
+      "steps": "費目別 → 部門別 → 製品別",
+      "method": "個別原価計算",
+      "unit": "1か月・1枚"
+    }
+  },
+  "g2i-manufacturing-flow": {
+    "netIncome": "39000",
+    "assets": "255000",
+    "liabilities": "9000",
+    "cash": "170000",
+    "operating": "10000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "12000",
+      "wip": "15000",
+      "finished": "24000",
+      "cogs": "65000"
+    },
+    "answers": {
+      "current-manufacturing-cost": "75000",
+      "ending-wip": "15000",
+      "ending-finished": "24000",
+      "reconcile-inventory": "材料元帳と実地棚卸表"
+    }
+  },
+  "g2i-material-purchase": {
+    "netIncome": "0",
+    "assets": "74000",
+    "liabilities": "24000",
+    "cash": "46400",
+    "operating": "-3600",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "27600"
+    },
+    "answers": {
+      "acquisition": "27600",
+      "unit-price": "460",
+      "materials": "買入部品費"
+    }
+  },
+  "g2i-material-freight-plan": {
+    "netIncome": "0",
+    "assets": "50400",
+    "liabilities": "50400",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "50400",
+      "material-freight": "0"
+    },
+    "answers": {
+      "assigned": "2400",
+      "cost": "50400"
+    }
+  },
+  "g2i-material-stocktake": {
+    "netIncome": "-360",
+    "assets": "17640",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "5400",
+      "wip": "12240",
+      "inventory-loss": "360"
+    },
+    "answers": {
+      "book-qty": "48",
+      "loss": "360",
+      "actual-balance": "5400"
+    }
+  },
+  "g2i-material-actual-price": {
+    "netIncome": "0",
+    "assets": "16400",
+    "liabilities": "11000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "5500",
+      "wip": "10900"
+    },
+    "answers": {
+      "used": "10900",
+      "balance": "5500"
+    }
+  },
+  "g2i-material-planned-price": {
+    "netIncome": "-600",
+    "assets": "20400",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "8400",
+      "wip": "12000",
+      "material-price": "600"
+    },
+    "answers": {
+      "applied": "12000",
+      "variance": "600"
+    }
+  },
+  "g2i-labor-payroll": {
+    "netIncome": "0",
+    "assets": "108000",
+    "liabilities": "14000",
+    "cash": "58000",
+    "operating": "-42000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "50000",
+      "accrued": "-10000",
+      "tax-held": "-4000"
+    },
+    "answers": {
+      "net-pay": "42000",
+      "consumption": "50000"
+    }
+  },
+  "g2i-labor-time-sheet": {
+    "netIncome": "0",
+    "assets": "30800",
+    "liabilities": "30800",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "25200",
+      "overhead": "5600"
+    },
+    "answers": {
+      "direct": "25200",
+      "indirect": "5600",
+      "units": "3"
+    }
+  },
+  "g2i-labor-planned-rate": {
+    "netIncome": "-2400",
+    "assets": "76800",
+    "liabilities": "79200",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "76800",
+      "labor-rate": "2400",
+      "wages": "0"
+    },
+    "answers": {
+      "applied": "76800",
+      "variance": "2400"
+    }
+  },
+  "g2i-production-expenses": {
+    "netIncome": "0",
+    "assets": "188000",
+    "liabilities": "20000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "9200",
+      "overhead": "14100",
+      "acc-dep": "-3300"
+    },
+    "answers": {
+      "direct": "9200",
+      "indirect": "14100",
+      "evidence": "電力メーターの記録と単価表"
+    }
+  },
+  "g2i-overhead-actual": {
+    "netIncome": "0",
+    "assets": "27000",
+    "liabilities": "27000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "overhead": "0",
+      "wip-a": "16000",
+      "wip-b": "11000"
+    },
+    "answers": {
+      "rate": "200",
+      "a": "16000",
+      "b": "11000"
+    }
+  },
+  "g2i-overhead-budgets": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "original": "150000",
+      "flexible": "132000",
+      "basis": "変動予算"
+    }
+  },
+  "g2i-overhead-disposition": {
+    "netIncome": "15000",
+    "assets": "50000",
+    "liabilities": "35000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "cogs": "35000",
+      "overhead-variance": "0"
+    },
+    "answers": {
+      "applied": "32000",
+      "unfavorable": "3000",
+      "cogs": "35000"
+    }
+  },
+  "g2i-overhead-variance-causes": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "rate": "150",
+      "budget": "4200",
+      "volume": "21000"
+    }
+  },
+  "g2i-department-primary": {
+    "netIncome": "0",
+    "assets": "33600",
+    "liabilities": "33600",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "cut": "16800",
+      "assembly": "11600",
+      "power": "5200"
+    },
+    "answers": {
+      "shared": "4800",
+      "assembly": "11600",
+      "support": "動力部門"
+    }
+  },
+  "g2i-department-direct": {
+    "netIncome": "0",
+    "assets": "25200",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "power": "0",
+      "cut": "14400",
+      "assembly": "10800"
+    },
+    "answers": {
+      "denominator": "105",
+      "cut": "14400",
+      "assembly": "10800"
+    }
+  },
+  "g2i-department-reciprocal": {
+    "netIncome": "0",
+    "assets": "36800",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "power": "0",
+      "service": "0",
+      "cut": "18800",
+      "assembly": "18000"
+    },
+    "answers": {
+      "first": "3200",
+      "cut": "18800",
+      "assembly": "18000"
+    }
+  },
+  "g2i-department-service-planned": {
+    "netIncome": "-2400",
+    "assets": "19200",
+    "liabilities": "21600",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "power": "0",
+      "cut": "12000",
+      "assembly": "7200",
+      "overhead-variance": "2400"
+    },
+    "answers": {
+      "actual-cut": "13500",
+      "planned-cut": "12000",
+      "under": "2400"
+    }
+  },
+  "g2i-department-rates": {
+    "netIncome": "0",
+    "assets": "23100",
+    "liabilities": "23100",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "cut": "0",
+      "assembly": "0",
+      "wip-a": "8800",
+      "wip-b": "14300"
+    },
+    "answers": {
+      "cut-rate": "110",
+      "assembly-rate": "110",
+      "a": "8800"
+    }
+  },
+  "g2i-job-order-costing": {
+    "netIncome": "0",
+    "assets": "71620",
+    "liabilities": "38220",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip-a": "0",
+      "wip-b": "28500",
+      "finished-a": "43120",
+      "overhead": "0"
+    },
+    "answers": {
+      "cost-a": "43120",
+      "wip-b": "28500",
+      "order": "製造指図書・指図書別原価計算表"
+    }
+  },
+  "g2i-job-repair": {
+    "netIncome": "0",
+    "assets": "51600",
+    "liabilities": "4600",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "repair": "0",
+      "wip": "0",
+      "finished": "51600"
+    },
+    "answers": {
+      "repair": "8400",
+      "finished": "51600",
+      "destination": "元の製造指図書"
+    }
+  },
+  "g2i-process-average": {
+    "netIncome": "0",
+    "assets": "33500",
+    "liabilities": "28700",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "5500",
+      "finished": "28000"
+    },
+    "answers": {
+      "conversion": "90",
+      "unit": "350",
+      "end": "5500",
+      "finished": "28000"
+    }
+  },
+  "g2i-process-fifo": {
+    "netIncome": "0",
+    "assets": "44200",
+    "liabilities": "37600",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "6000",
+      "finished": "38200"
+    },
+    "answers": {
+      "current-conversion": "98",
+      "end": "6000",
+      "finished": "38200"
+    }
+  },
+  "g2i-process-grade": {
+    "netIncome": "0",
+    "assets": "84000",
+    "liabilities": "84000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "finished-a": "48000",
+      "finished-b": "36000",
+      "wip": "0"
+    },
+    "answers": {
+      "weights": "280",
+      "heavy": "36000",
+      "normal": "600"
+    }
+  },
+  "g2i-process-group": {
+    "netIncome": "0",
+    "assets": "87600",
+    "liabilities": "87600",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "finished-a": "51600",
+      "finished-b": "36000",
+      "overhead": "0"
+    },
+    "answers": {
+      "indirect-b": "12000",
+      "a-unit": "430",
+      "b-unit": "450"
+    }
+  },
+  "g2i-process-cumulative": {
+    "netIncome": "0",
+    "assets": "94500",
+    "liabilities": "94500",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "stage1": "0",
+      "stage2": "8100",
+      "finished": "86400"
+    },
+    "answers": {
+      "carried": "660",
+      "end": "8100",
+      "finished": "86400"
+    }
+  },
+  "g2i-process-normal-spoil": {
+    "netIncome": "0",
+    "assets": "45200",
+    "liabilities": "45200",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "3800",
+      "finished": "41400"
+    },
+    "answers": {
+      "end": "3800",
+      "good": "41400"
+    }
+  },
+  "g2i-process-normal-shrink": {
+    "netIncome": "0",
+    "assets": "75000",
+    "liabilities": "75000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "12000",
+      "finished": "63000"
+    },
+    "answers": {
+      "eligible": "110",
+      "end": "12000",
+      "finished": "63000"
+    }
+  },
+  "g2i-standard-partial": {
+    "netIncome": "3900",
+    "assets": "45000",
+    "liabilities": "41100",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "0",
+      "cogs": "41100",
+      "material-variance": "0",
+      "labor-variance": "0",
+      "overhead-variance": "0"
+    },
+    "answers": {
+      "input": "41100",
+      "finish": "39000",
+      "cogs": "41100"
+    }
+  },
+  "g2i-standard-single": {
+    "netIncome": "-400",
+    "assets": "53900",
+    "liabilities": "54300",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "0",
+      "finished": "53900",
+      "material-variance": "-600",
+      "labor-variance": "700",
+      "overhead-variance": "300"
+    },
+    "answers": {
+      "debit": "53900",
+      "materials": "-600",
+      "net-variance": "400"
+    }
+  },
+  "g2i-standard-material-variance": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "standard-qty": "100",
+      "price": "-1040",
+      "quantity": "1240"
+    }
+  },
+  "g2i-standard-labor-variance": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "rate": "8700",
+      "time": "-7200",
+      "total": "1500"
+    }
+  },
+  "g2i-standard-overhead-variance": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "budget": "7600",
+      "efficiency": "3500",
+      "capacity": "6000",
+      "total": "17100"
+    }
+  },
+  "g2i-cvp-chart": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "intercept": "総費用線",
+      "intersection": "200",
+      "revenue": "240000"
+    }
+  },
+  "g2i-cvp-target": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "margin": "40",
+      "goal": "400",
+      "buffer": "25"
+    }
+  },
+  "g2i-cost-forecast-review": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "fixed": "80000",
+      "variable-rate": "125",
+      "forecast": "160000"
+    }
+  },
+  "g2i-cost-forecast-high-low": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "points": "900時間と400時間",
+      "rate": "70",
+      "fixed": "43000",
+      "cost": "95500"
+    }
+  },
+  "g2i-variable-costing": {
+    "netIncome": "45000",
+    "assets": "245000",
+    "liabilities": "0",
+    "cash": "215000",
+    "operating": "15000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "finished": "30000",
+      "cogs": "90000",
+      "fixed-production": "36000"
+    },
+    "answers": {
+      "inventory": "30000",
+      "contribution": "81000",
+      "profit": "45000"
+    }
+  },
+  "g2i-variable-fixed-reconciliation": {
+    "netIncome": "24800",
+    "assets": "137600",
+    "liabilities": "0",
+    "cash": "119000",
+    "operating": "19000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "finished": "18600",
+      "cogs": "56200"
+    },
+    "answers": {
+      "carry": "3600",
+      "bridge": "800",
+      "direct-profit": "24000"
+    }
+  },
+  "g2i-selling-expenses": {
+    "netIncome": "8200",
+    "assets": "95400",
+    "liabilities": "3200",
+    "cash": "95400",
+    "operating": "35400",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "sales-exp": "5000",
+      "admin": "4800"
+    },
+    "answers": {
+      "selling": "5000",
+      "operating": "8200",
+      "classify": "一般管理費"
+    }
+  },
+  "g2i-factory-separate-books": {
+    "netIncome": "0",
+    "assets": "10000",
+    "liabilities": "10000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "head-office": "-10000",
+      "wip": "7000",
+      "finished": "3000"
+    },
+    "answers": {
+      "balance": "10000",
+      "work": "7000",
+      "mirror": "工場（内部連絡勘定）"
+    }
+  }
+}
