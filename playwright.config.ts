@@ -5,6 +5,7 @@ if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65_535) {
   throw new Error('ACCOUNTING_E2E_PORT must be a TCP port number between 1 and 65535.');
 }
 const baseURL = `http://127.0.0.1:${Number(port)}`;
+const roundingSpec = '**/rounding.spec.ts';
 
 export default defineConfig({
   testDir: './specs',
@@ -17,7 +18,10 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', testIgnore: roundingSpec, use: { ...devices['Desktop Chrome'] } },
+    { name: 'chromium-rounding', testMatch: roundingSpec, workers: 1, use: { ...devices['Desktop Chrome'] } },
+  ],
   webServer: {
     command: 'node support/start-web.mjs',
     url: `${baseURL}/health`,

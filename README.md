@@ -15,7 +15,9 @@ npm run typecheck
 npm test
 ```
 
-テストは `127.0.0.1:45879` で Web を起動し、`/health` の応答後に Chromium を開きます。Core は既定で `../qadiff-accounting-core/.lake/build/bin/accounting-core` を使います。実行ファイルがなければ隣の Core リポジトリで `lake build accounting-core` を実行します。Core のソースを更新した場合は、そのリポジトリでビルドしてからテストを再実行してください。
+テストは `127.0.0.1:45879` で Web を起動し、`/health` の応答後に Chromium を開きます。Web のビルド先と丸め設定の保存先には実行ごとに一時ディレクトリを使います。起動元に `ACCOUNTING_SETTINGS_PATH` が設定されていても、テスト用サーバーの保存先は一時ディレクトリ内に固定します。サーバーが正常に終了したら一時ディレクトリを削除します。
+
+Core は既定で `../qadiff-accounting-core/.lake/build/bin/accounting-core` を使います。実行ファイルがなければ隣の Core リポジトリで `lake build accounting-core` を実行します。Core のソースを更新した場合は、そのリポジトリでビルドしてからテストを再実行してください。
 
 別のポートやビルド済み Core を使う場合は、環境変数を指定します。
 
@@ -25,6 +27,8 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 
 画面を表示するには `npm run test:headed`、HTML レポートを開くには `npm run report` を実行します。失敗時のスクリーンショットとトレースは `test-results/` に保存されます。
 
+丸め設定と割合計算だけを確認するには `npm test -- --project=chromium-rounding` を実行します。このプロジェクトは Web 内で共有する設定の変更が重ならないよう、1 ワーカーで実行します。
+
 ## 検証範囲
 
 - 公式表の225項番と、教材で細分化した306論点の出典・演習・期待値の対応。
@@ -32,6 +36,7 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 - 期首残高の表示、仕訳の編集と追加、Core が返す貸借不一致の表示、修正後の再計算、初期仕訳へのリセット、キーボードでの財務諸表タブ移動。
 - 借貸が一致する別科目の仕訳、資金振替、最大100仕訳・2,000明細、並行計算、大きな整数金額、入力上限超過の拒否。
 - 8桁精算表とPLの連動、損益分岐図の販売数量変更、誤答の解説、390px幅での教材検索と出題範囲の移動。
+- 割合の確認問題4題と共通の計算設定。5種類の丸め、負数の中間値、明細ごとと合計後の丸め、二重丸めの回避、小数18桁の保持、別のブラウザーセッションへの反映、誤答からの訂正、設定の版と分数を含むJSON記録を、手計算の期待値で照合。
 
 公式表との照合条件は [項番チェックリスト](fixtures/required-syllabus.json) にあります。期待値の追加は各級・科目の `fixtures/` に行い、問題の前提、金額と答えを確認します。
 
@@ -45,4 +50,5 @@ lake exe core-tests
 python3 scripts/check_proofs.py
 python3 tests/test_protocol.py
 python3 tests/test_statements.py
+python3 tests/test_rates.py
 ```
