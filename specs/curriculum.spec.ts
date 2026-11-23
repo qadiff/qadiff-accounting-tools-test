@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { reference, sortedReport, type Lesson, type WebReport } from '../support/reference.js';
 
@@ -31,14 +31,15 @@ interface RequiredRows {
   rows: { page: number; chapter: string; items: string[] }[];
 }
 
-const courseFiles = ['grade-3', 'grade-2-commercial', 'grade-2-industrial'];
+const fixtureDirectory = new URL('../fixtures/', import.meta.url);
+const courseFiles = readdirSync(fixtureDirectory).filter(name => /^grade-[123](?:-[a-z]+)*\.json$/.test(name)).sort();
 const requiredRows: RequiredRows[] = JSON.parse(
   readFileSync(new URL('../fixtures/required-syllabus.json', import.meta.url), 'utf8'),
 );
 const expectedLessons = new Map<string, ExpectedLesson>();
 for (const course of courseFiles) {
   const expectations: Record<string, ExpectedLesson> = JSON.parse(
-    readFileSync(new URL('../fixtures/' + course + '.json', import.meta.url), 'utf8'),
+    readFileSync(new URL(course, fixtureDirectory), 'utf8'),
   );
   if (!Object.keys(expectations).length) throw new Error('No expectations in ' + course);
   for (const [id, example] of Object.entries(expectations)) {
@@ -155,6 +156,13 @@ test('2026年度の出題論点・教材・独立期待値が相互に対応す�
   expect([...linked].sort()).toEqual([...expectedLessons.keys()].sort());
   for (const lesson of lessons.filter(item => item.topicIds)) {
     expect(expectedLessons.has(lesson.id)).toBe(true);
+    if (lesson.grade === 1) {
+      expect(lesson.sourceTables?.length ?? 0, lesson.id).toBeGreaterThan(0);
+      for (const table of lesson.sourceTables ?? []) {
+        expect(table.title.trim()).not.toBe('');
+        expect(table.rows.length).toBeGreaterThan(0);
+      }
+    }
     for (const topicId of lesson.topicIds ?? [])
       expect(topics.get(topicId)?.lessonIds).toContain(lesson.id);
     for (const question of lesson.questions ?? []) {

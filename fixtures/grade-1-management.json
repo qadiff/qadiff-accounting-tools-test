@@ -1,0 +1,258 @@
+{
+  "g1m-cvp-sensitivity": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "old-income": "340000",
+      "new-income": "315000",
+      "fixed-saving": "25000",
+      "new-break-even": "600"
+    }
+  },
+  "g1m-multi-product": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "mix-margin": "1200",
+      "break-even-a": "330",
+      "break-even-sales": "341000",
+      "new-count": "120"
+    }
+  },
+  "g1m-absorption-cvp": {
+    "netIncome": "1250",
+    "assets": "9250",
+    "liabilities": "0",
+    "cash": "7750",
+    "operating": "-250",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "unit-absorption": "50",
+      "absorbed-profit": "1250",
+      "break-even-absorption": "20",
+      "break-even-direct": "50",
+      "profit-delta": "450"
+    },
+    "balances": {
+      "inventory": "1500",
+      "cost-of-sales": "3500",
+      "selling-expense": "850"
+    }
+  },
+  "g1m-scatter-regression": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "scatter-trend": "時間が多いほど費用は高い傾向",
+      "slope": "8",
+      "intercept": "20",
+      "residual": "-4",
+      "forecast": "68"
+    }
+  },
+  "g1m-direct-standard": {
+    "netIncome": "1860",
+    "assets": "11860",
+    "liabilities": "0",
+    "cash": "11260",
+    "operating": "1260",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "completed": "3600",
+      "variance": "240",
+      "ending": "600",
+      "income": "1860"
+    },
+    "balances": {
+      "inventory": "600",
+      "variable-cost-variance": "240",
+      "fixed-factory-expense": "1000",
+      "work-in-process": "0"
+    }
+  },
+  "g1m-incremental-decisions": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "idle-increase": "430",
+      "limited-increase": "-50",
+      "minimum": "40",
+      "outsourcing-delta": "200"
+    }
+  },
+  "g1m-linear-programming": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "quantity-a": "40",
+      "quantity-b": "20",
+      "contribution": "3400",
+      "slack": "30"
+    }
+  },
+  "g1m-divisional-performance": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "roi-current": "20",
+      "roi-combined": "19",
+      "residual-added": "2500",
+      "opportunity": "ROIは下がるが残余利益は増える"
+    }
+  },
+  "g1m-selling-cost": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "selling-b": "3300",
+      "margin-a": "2500",
+      "margin-b": "2100",
+      "profit-total": "3800"
+    }
+  },
+  "g1m-capital-cash-flow": {
+    "netIncome": "7000",
+    "assets": "57000",
+    "liabilities": "0",
+    "cash": "28000",
+    "operating": "14000",
+    "investing": "-36000",
+    "financing": "0",
+    "answers": {
+      "capital-classification": "開始時の設備投資",
+      "initial-outflow": "44000",
+      "depreciation": "15000",
+      "operating-increment": "22000",
+      "terminal-inflow": "36000",
+      "npv": "9300"
+    },
+    "balances": {
+      "buffer-inventory": "8000",
+      "equipment": "36000",
+      "accumulated-depreciation": "-15000",
+      "depreciation-expense": "15000"
+    }
+  },
+  "g1m-investment-appraisal": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "npv-a": "8900",
+      "npv-b": "12000",
+      "payback-b": "18",
+      "irr-a": "10％",
+      "irr-proof": "100000",
+      "comparison": "投資案B"
+    }
+  },
+  "g1m-capital-allocation": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "capital-cost": "920",
+      "max-value": "27",
+      "select": "AとC"
+    }
+  },
+  "g1m-target-life-cycle": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "target": "750",
+      "life-cost": "760",
+      "life-improved": "740",
+      "maintain": "原価維持"
+    }
+  },
+  "g1m-quality-cost": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "appraisal": "評価原価",
+      "external": "外部失敗原価",
+      "failure-change": "1500",
+      "quality-change": "700"
+    }
+  },
+  "g1m-activity-based-costing": {
+    "netIncome": "16200",
+    "assets": "76200",
+    "liabilities": "0",
+    "cash": "61000",
+    "operating": "1000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "setup-rate": "2000",
+      "abc-overhead-b": "11000",
+      "unit-a": "300",
+      "unit-b": "460",
+      "traditional-rate": "140",
+      "ending-stock": "15200",
+      "cogs": "37800"
+    },
+    "balances": {
+      "product-a": "6000",
+      "product-b": "9200",
+      "overhead": "0",
+      "cost-of-sales": "37800"
+    }
+  }
+}

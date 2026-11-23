@@ -1,0 +1,717 @@
+{
+  "g1t-security-trade-date": {
+    "netIncome": "4500",
+    "assets": "176500",
+    "liabilities": "72000",
+    "cash": "100000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "trade-date-asset": "76500",
+      "settlement-date-asset": "4500",
+      "settlement-date-debt": "0",
+      "valuation-profit": "4500"
+    },
+    "balances": {
+      "trading-security": "76500",
+      "security-payable": "-72000",
+      "security-gain": "-4500"
+    }
+  },
+  "g1t-securities-on-loan": {
+    "netIncome": "1000",
+    "assets": "186000",
+    "liabilities": "45000",
+    "cash": "68000",
+    "operating": "1000",
+    "investing": "0",
+    "financing": "27000",
+    "answers": {
+      "own-available": "40000",
+      "custody-total": "24000",
+      "collateral-liability": "45000",
+      "financing-flow": "27000"
+    },
+    "balances": {
+      "trading-security": "40000",
+      "lent-security": "40000",
+      "pledged-security": "20000",
+      "security-cash-collateral": "18000",
+      "security-collateral-payable": "-45000"
+    }
+  },
+  "g1t-gross-securities": {
+    "netIncome": "17000",
+    "assets": "103000",
+    "liabilities": "0",
+    "cash": "85000",
+    "operating": "25000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "before-close": "1000",
+      "realized": "15500",
+      "adjustment": "17000"
+    },
+    "balances": {
+      "trading-security": "18000",
+      "security-gain": "-17000"
+    }
+  },
+  "g1t-store-gift-cards": {
+    "netIncome": "14000",
+    "assets": "89000",
+    "liabilities": "25000",
+    "cash": "60000",
+    "operating": "60000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "unredeemed": "25000",
+      "gross-profit": "14000",
+      "issue-account": "商品券契約負債"
+    },
+    "balances": {
+      "gift-card": "-25000",
+      "inventory": "29000"
+    }
+  },
+  "g1t-overdue-note-maturity": {
+    "netIncome": "0",
+    "assets": "70000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "current": "28000",
+      "noncurrent": "42000",
+      "cash-flow": "資金移動なし"
+    },
+    "balances": {
+      "trade-note": "0",
+      "short-overdue": "28000",
+      "long-overdue": "42000"
+    }
+  },
+  "g1t-receivables-with-recourse": {
+    "netIncome": "-10000",
+    "assets": "170000",
+    "liabilities": "0",
+    "cash": "170000",
+    "operating": "170000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "initial-loss": "13500",
+      "release": "500",
+      "secured-borrowing": "債権を元帳に残す"
+    },
+    "balances": {
+      "trade-receivable": "0",
+      "recourse-guarantee": "0",
+      "sale-loss": "13500",
+      "recourse-release": "-3500"
+    }
+  },
+  "g1t-receivable-credit-loss": {
+    "netIncome": "-132000",
+    "assets": "386000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "pooled": "4000",
+      "financial-condition": "30000",
+      "discounted-loss": "40000",
+      "insolvency": "70000",
+      "increment": "132000"
+    },
+    "balances": {
+      "trade-allowance": "-144000",
+      "credit-loss": "132000"
+    }
+  },
+  "g1t-defined-benefit-balance": {
+    "netIncome": "-27600",
+    "assets": "148000",
+    "liabilities": "87600",
+    "cash": "148000",
+    "operating": "-12000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "obligation": "270000",
+      "plan-assets": "182400",
+      "net-liability": "87600",
+      "period-cost": "27600"
+    },
+    "balances": {
+      "retirement-liability": "-87600",
+      "retirement-expense": "27600"
+    }
+  },
+  "g1t-compensation-provision": {
+    "netIncome": "-23000",
+    "assets": "51000",
+    "liabilities": "25000",
+    "cash": "51000",
+    "operating": "-9000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "old-release": "2000",
+      "new-provision": "25000",
+      "period-cost": "23000"
+    },
+    "balances": {
+      "compensation-provision": "-25000",
+      "compensation-expense": "23000"
+    }
+  },
+  "g1t-gross-merchandise-discounts": {
+    "netIncome": "13250",
+    "assets": "88250",
+    "liabilities": "0",
+    "cash": "70250",
+    "operating": "10250",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "purchase-discount": "1350",
+      "sale-discount": "1100",
+      "gross-book-balance": "3650",
+      "net-margin": "13250"
+    },
+    "balances": {
+      "inventory": "18000",
+      "merchandise-margin": "-14350",
+      "sales-discount": "1100"
+    }
+  },
+  "g1t-retail-inventory-cost": {
+    "netIncome": "90000",
+    "assets": "350000",
+    "liabilities": "0",
+    "cash": "290000",
+    "operating": "80000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "retail-denominator": "360000",
+      "closing": "60000",
+      "gross-profit": "90000"
+    },
+    "balances": {
+      "inventory": "60000",
+      "cost-of-sales": "180000"
+    }
+  },
+  "g1t-repossessed-goods": {
+    "netIncome": "21000",
+    "assets": "93000",
+    "liabilities": "0",
+    "cash": "45000",
+    "operating": "45000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "receivable-before-repossession": "75000",
+      "loss": "27000",
+      "result": "21000"
+    },
+    "balances": {
+      "installment-receivable": "0",
+      "inventory": "48000",
+      "credit-loss": "27000"
+    }
+  },
+  "g1t-construction-cost-progress": {
+    "netIncome": "-5000",
+    "assets": "285000",
+    "liabilities": "0",
+    "cash": "190000",
+    "operating": "-60000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "progress": "50",
+      "current-revenue": "135000",
+      "contract-asset": "75000",
+      "trade-receivable": "20000"
+    },
+    "balances": {
+      "contract-asset": "75000",
+      "trade-receivable": "20000",
+      "construction-revenue": "-135000"
+    }
+  },
+  "g1t-contract-significant-financing": {
+    "netIncome": "100000",
+    "assets": "220000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "current-price": "200000",
+      "first-year-interest": "20000",
+      "second-year-interest": "22000"
+    },
+    "balances": {
+      "sales": "-200000",
+      "interest-income": "-20000",
+      "financed-receivable": "220000"
+    }
+  },
+  "g1t-reprice-modified-contract": {
+    "netIncome": "9600",
+    "assets": "61600",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "remaining-price": "8400",
+      "current-sales": "25200",
+      "separate": "別個の契約",
+      "catch-up": "60000"
+    },
+    "balances": {
+      "trade-receivable": "25200",
+      "sales": "-25200",
+      "inventory": "36400"
+    }
+  },
+  "g1t-principal-agent-net-sales": {
+    "netIncome": "33000",
+    "assets": "33000",
+    "liabilities": "0",
+    "cash": "33000",
+    "operating": "33000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "a-role": "本人",
+      "b-net-revenue": "18000",
+      "total-revenue": "98000"
+    },
+    "balances": {
+      "sales": "-80000",
+      "commission": "-18000",
+      "agent-payable": "0"
+    }
+  },
+  "g1t-transfers-and-sales-returns": {
+    "netIncome": "81000",
+    "assets": "211000",
+    "liabilities": "20000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "net-revenue": "180000",
+      "recovery-asset": "11000",
+      "consignment": "委託中の商品を棚卸資産に残す",
+      "bill-and-hold": "保管中でも製品の収益を認識する"
+    },
+    "balances": {
+      "refund-liability": "-20000",
+      "return-recovery": "11000",
+      "cost-of-sales": "99000"
+    }
+  },
+  "g1t-derivative-cash-flow-hedge": {
+    "netIncome": "10000",
+    "assets": "22000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "unhedged-pl": "9000",
+      "combined-pl": "10000",
+      "equity": "12000",
+      "later-reclassification": "対象利払に対応する損益"
+    },
+    "balances": {
+      "derivative-asset": "9000",
+      "hedge-asset": "13000",
+      "hedge-reserve": "-12000"
+    }
+  },
+  "g1t-equipment-installment-interest": {
+    "netIncome": "-30000",
+    "assets": "100000",
+    "liabilities": "50000",
+    "cash": "20000",
+    "operating": "-10000",
+    "investing": "0",
+    "financing": "-50000",
+    "answers": {
+      "initial-cost": "100000",
+      "first-interest": "10000",
+      "closing-debt": "50000",
+      "second-interest": "5000"
+    },
+    "balances": {
+      "equipment": "100000",
+      "accum-depreciation": "-20000",
+      "installment-payable": "-50000"
+    }
+  },
+  "g1t-asset-retirement-initial": {
+    "netIncome": "-51000",
+    "assets": "70000",
+    "liabilities": "11000",
+    "cash": "20000",
+    "operating": "0",
+    "investing": "-90000",
+    "financing": "0",
+    "answers": {
+      "present-value": "10000",
+      "depreciable-basis": "100000",
+      "year-one-obligation": "11000"
+    },
+    "balances": {
+      "equipment": "100000",
+      "accum-depreciation": "-50000",
+      "asset-retirement-liability": "-11000"
+    }
+  },
+  "g1t-asset-retirement-settlement": {
+    "netIncome": "-51400",
+    "assets": "7600",
+    "liabilities": "0",
+    "cash": "7600",
+    "operating": "0",
+    "investing": "-12400",
+    "financing": "0",
+    "answers": {
+      "unwind": "1100",
+      "before-settlement": "12100",
+      "settlement-loss": "300"
+    },
+    "balances": {
+      "equipment": "0",
+      "asset-retirement-liability": "0",
+      "retirement-settlement-loss": "300"
+    }
+  },
+  "g1t-sum-of-years-depreciation": {
+    "netIncome": "-40000",
+    "assets": "90000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "first-year": "50000",
+      "second-year": "40000",
+      "carrying-amount": "90000"
+    },
+    "balances": {
+      "accum-depreciation": "-90000",
+      "depreciation": "40000"
+    }
+  },
+  "g1t-composite-depreciation": {
+    "netIncome": "-30000",
+    "assets": "80000",
+    "liabilities": "0",
+    "cash": "10000",
+    "operating": "0",
+    "investing": "10000",
+    "financing": "0",
+    "answers": {
+      "composite-rate": "15",
+      "group-charge": "30000",
+      "accumulated-depreciation": "50000"
+    },
+    "balances": {
+      "equipment": "120000",
+      "accum-depreciation": "-50000"
+    }
+  },
+  "g1t-railway-replacement-method": {
+    "netIncome": "-31000",
+    "assets": "229000",
+    "liabilities": "0",
+    "cash": "42000",
+    "operating": "-31000",
+    "investing": "-27000",
+    "financing": "0",
+    "answers": {
+      "expense": "31000",
+      "equipment": "187000",
+      "expansion-class": "投資活動"
+    },
+    "balances": {
+      "equipment": "187000",
+      "replacement-expense": "31000"
+    }
+  },
+  "g1t-software-production-and-amortization": {
+    "netIncome": "0",
+    "assets": "190000",
+    "liabilities": "0",
+    "cash": "40000",
+    "operating": "-60000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "custom-revenue": "96000",
+      "quantity-revised": "36000",
+      "minimum-amortization": "30000",
+      "sales-revised": "48000"
+    },
+    "balances": {
+      "contract-asset": "96000",
+      "market-software": "54000",
+      "software-amortization": "36000"
+    }
+  },
+  "g1t-impairment-group-allocation": {
+    "netIncome": "-75000",
+    "assets": "225000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "recoverable-amount": "225000",
+      "group-loss": "75000",
+      "allocated-to-b": "30000"
+    },
+    "balances": {
+      "impairment-a": "-45000",
+      "impairment-b": "-30000",
+      "impairment-loss": "75000"
+    }
+  },
+  "g1t-bond-effective-interest": {
+    "netIncome": "18000",
+    "assets": "228000",
+    "liabilities": "0",
+    "cash": "39000",
+    "operating": "9000",
+    "investing": "-180000",
+    "financing": "0",
+    "answers": {
+      "effective-interest": "18000",
+      "closing": "189000",
+      "next-period": "198900"
+    },
+    "balances": {
+      "maturity-bond": "189000",
+      "interest-income": "-18000"
+    }
+  },
+  "g1t-security-purpose-change": {
+    "netIncome": "18000",
+    "assets": "96000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "transfer-value": "90000",
+      "reclass-profit": "12000",
+      "later-profit": "6000"
+    },
+    "balances": {
+      "other-security": "0",
+      "security-reserve": "0",
+      "trading-security": "96000",
+      "reclass-gain": "-12000"
+    }
+  },
+  "g1t-investment-property-measurement": {
+    "netIncome": "31200",
+    "assets": "331200",
+    "liabilities": "0",
+    "cash": "7200",
+    "operating": "7200",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "cash-margin": "7200",
+      "fair-value-gain": "24000",
+      "cost-model": "288000"
+    },
+    "balances": {
+      "investment-property": "324000",
+      "property-gain": "-24000"
+    }
+  },
+  "g1t-finance-lease-lessee-interest": {
+    "netIncome": "-49000",
+    "assets": "71000",
+    "liabilities": "30000",
+    "cash": "31000",
+    "operating": "-9000",
+    "investing": "0",
+    "financing": "-60000",
+    "answers": {
+      "opening-liability": "90000",
+      "effective-interest": "9000",
+      "sum-years-interest": "8000",
+      "closing-liability": "30000"
+    },
+    "balances": {
+      "lease-liability": "-30000",
+      "accum-depreciation": "-80000",
+      "interest-expense": "9000"
+    }
+  },
+  "g1t-finance-lease-lessor-investment": {
+    "netIncome": "10000",
+    "assets": "110000",
+    "liabilities": "0",
+    "cash": "60000",
+    "operating": "10000",
+    "investing": "50000",
+    "financing": "0",
+    "answers": {
+      "gross-investment": "115000",
+      "first-interest": "10000",
+      "closing-investment": "50000"
+    },
+    "balances": {
+      "equipment": "0",
+      "lease-receivable": "50000",
+      "interest-income": "-10000"
+    }
+  },
+  "g1t-property-sale-leaseback": {
+    "netIncome": "48000",
+    "assets": "248000",
+    "liabilities": "80000",
+    "cash": "200000",
+    "operating": "0",
+    "investing": "200000",
+    "financing": "0",
+    "answers": {
+      "retained-percentage": "40",
+      "retained-asset": "48000",
+      "transfer-gain": "48000",
+      "failed-sale": "建物を残し受取対価を金融負債に計上"
+    },
+    "balances": {
+      "equipment": "0",
+      "right-of-use": "48000",
+      "lease-liability": "-80000",
+      "leaseback-gain": "-48000"
+    }
+  },
+  "g1t-operating-lease-lessor-income": {
+    "netIncome": "14000",
+    "assets": "104000",
+    "liabilities": "0",
+    "cash": "12000",
+    "operating": "12000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "monthly-income": "10000",
+      "accrued-rent": "8000",
+      "period-income": "14000"
+    },
+    "balances": {
+      "rent-receivable": "8000",
+      "rent": "-20000",
+      "accum-depreciation": "-6000"
+    }
+  },
+  "g1t-trade-fx-and-documentary-advance": {
+    "netIncome": "292000",
+    "assets": "435000",
+    "liabilities": "143000",
+    "cash": "139000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "139000",
+    "answers": {
+      "receivable-gain": "6000",
+      "forward-loss": "4000",
+      "receivable-unchanged": "150000",
+      "bank-advance": "財務活動"
+    },
+    "balances": {
+      "export-receivable": "296000",
+      "forward-liability": "-4000",
+      "bank-advance": "-139000"
+    }
+  },
+  "g1t-foreign-currency-financing": {
+    "netIncome": "-14350",
+    "assets": "294350",
+    "liabilities": "308700",
+    "cash": "140000",
+    "operating": "0",
+    "investing": "-140000",
+    "financing": "280000",
+    "answers": {
+      "borrowing-loss": "14000",
+      "investment-gain": "7000",
+      "interest-receivable": "7350",
+      "profit-impact": "-14350"
+    },
+    "balances": {
+      "fx-borrowing": "-294000",
+      "fx-investment": "147000",
+      "interest-payable": "-14700",
+      "interest-receivable": "7350"
+    }
+  },
+  "g1t-deferred-tax-recoverability": {
+    "netIncome": "-6000",
+    "assets": "169000",
+    "liabilities": "100000",
+    "cash": "150000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "usable-deductions": "76000",
+      "closing-asset": "19000",
+      "write-down": "6000"
+    },
+    "balances": {
+      "deferred-tax-asset": "19000",
+      "tax-adjustment": "6000"
+    }
+  },
+  "g1t-policy-estimate-error": {
+    "netIncome": "-20000",
+    "assets": "135000",
+    "liabilities": "12000",
+    "cash": "50000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "policy-treatment": "期首利益剰余金",
+      "estimate-treatment": "当期と将来",
+      "past-adjustment": "-7000",
+      "current-charge": "20000"
+    },
+    "balances": {
+      "prior-earnings": "7000",
+      "trade-payable": "-12000",
+      "accum-depreciation": "-50000",
+      "inventory": "45000"
+    }
+  }
+}

@@ -1,0 +1,378 @@
+{
+  "g1i-special-order-costs": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "outlay": "162000",
+      "displaced-hours": "120",
+      "opportunity": "96000",
+      "incremental-profit": "54000",
+      "sunk": "埋没原価"
+    }
+  },
+  "g1i-cost-center-control": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "foreperson-controllable": "30000",
+      "manager-controllable": "56000",
+      "head-office-charge": "本社人事費の配賦"
+    }
+  },
+  "g1i-stock-loss-reserve": {
+    "netIncome": "0",
+    "assets": "48000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "46800",
+      "stock-reserve": "-1800",
+      "wip": "3000",
+      "overhead": "0"
+    },
+    "answers": {
+      "monthly-charge": "1000",
+      "physical-loss": "1200",
+      "closing-reserve": "1800",
+      "net-materials": "45000"
+    }
+  },
+  "g1i-internal-maintenance": {
+    "netIncome": "0",
+    "assets": "150400",
+    "liabilities": "46000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "repair": "0",
+      "oh-a": "0",
+      "oh-b": "0",
+      "wip-a": "25600",
+      "wip-b": "38400",
+      "accum-dep": "-9600"
+    },
+    "answers": {
+      "internal-cost": "64000",
+      "cost-per-hour": "1600",
+      "assembly-cost": "38400"
+    }
+  },
+  "g1i-overhead-variance-closing": {
+    "netIncome": "28000",
+    "assets": "390000",
+    "liabilities": "362000",
+    "cash": "90000",
+    "operating": "90000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "finished-a": "180000",
+      "finished-b": "33600",
+      "wip-b": "22400",
+      "wip-c": "60000",
+      "deferred": "4000",
+      "cogs": "56000",
+      "nonop": "6000",
+      "oh-a": "0",
+      "oh-b": "0",
+      "oh-c": "0"
+    },
+    "answers": {
+      "nonoperating": "6000",
+      "supplemental-rate": "12",
+      "wip-addition": "2400",
+      "finished-addition": "3600",
+      "cogs-addition": "6000",
+      "deferred": "4000"
+    }
+  },
+  "g1i-reciprocal-services": {
+    "netIncome": "0",
+    "assets": "42000",
+    "liabilities": "42000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "power": "0",
+      "quality": "0",
+      "oh-a": "0",
+      "oh-b": "0",
+      "wip-a": "21000",
+      "wip-b": "21000"
+    },
+    "answers": {
+      "power-total": "30000",
+      "quality-total": "24000",
+      "reciprocal-a": "21000",
+      "step-quality-a": "7600",
+      "step-b": "22400"
+    }
+  },
+  "g1i-dual-allocation-rates": {
+    "netIncome": "-2000",
+    "assets": "75000",
+    "liabilities": "77000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip-a": "39000",
+      "wip-b": "36000",
+      "variance": "2000",
+      "maintenance": "0"
+    },
+    "answers": {
+      "a-variable": "12000",
+      "a-fixed": "27000",
+      "b-total": "36000",
+      "unfavorable": "2000"
+    }
+  },
+  "g1i-job-spoilage-replacement": {
+    "netIncome": "-3600",
+    "assets": "45800",
+    "liabilities": "49400",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip-a": "0",
+      "wip-b": "0",
+      "wip-c": "0",
+      "scrap": "550",
+      "finished-a": "30850",
+      "finished-c": "14400",
+      "shaping": "3600"
+    },
+    "answers": {
+      "replacement-loss": "5000",
+      "department-spoilage": "3600",
+      "finished-a": "30850",
+      "finished-c": "14400",
+      "full-replacement": "旧指図書Aの集計額"
+    }
+  },
+  "g1i-pure-fifo": {
+    "netIncome": "17000",
+    "assets": "84000",
+    "liabilities": "55000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "11500",
+      "finished": "27500",
+      "rec": "45000",
+      "cogs": "28000"
+    },
+    "answers": {
+      "conversion-units": "50",
+      "opening-completed": "17000",
+      "started-completed": "38500",
+      "ending-wip": "11500",
+      "fifo-cogs": "28000"
+    }
+  },
+  "g1i-noncumulative-process": {
+    "netIncome": "0",
+    "assets": "108000",
+    "liabilities": "108000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip-stage-one": "9000",
+      "wip-b-from-a": "12000",
+      "wip-stage-two": "3000",
+      "finished": "84000"
+    },
+    "answers": {
+      "stage-one-rate": "600",
+      "stage-one-finished": "48000",
+      "stage-two-finished": "36000",
+      "stage-two-wip": "15000",
+      "stage-one-wip": "9000"
+    }
+  },
+  "g1i-process-conversion-only": {
+    "netIncome": "0",
+    "assets": "49200",
+    "liabilities": "49200",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip-mat": "6600",
+      "wip-conv1": "4000",
+      "wip-conv2": "800",
+      "finished": "37800"
+    },
+    "answers": {
+      "materials-per-unit": "110",
+      "stage-one-conversion": "80",
+      "stage-two-conversion": "80",
+      "completed": "37800",
+      "stage-two-wip": "8400"
+    }
+  },
+  "g1i-process-normal-abnormal-loss": {
+    "netIncome": "-3300",
+    "assets": "142300",
+    "liabilities": "145600",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "24000",
+      "finished": "117600",
+      "scrap": "700",
+      "abnormal": "3300"
+    },
+    "answers": {
+      "conversion-units": "107",
+      "normal-net": "10400",
+      "abnormal-net": "3300",
+      "finished": "117600",
+      "ending-wip": "24000",
+      "abnormal-shrinkage": "3600"
+    }
+  },
+  "g1i-joint-and-byproducts": {
+    "netIncome": "0",
+    "assets": "74500",
+    "liabilities": "74500",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "0",
+      "byproduct": "6500",
+      "finished-a": "40800",
+      "finished-b": "27200"
+    },
+    "answers": {
+      "byproduct-value": "6500",
+      "joint-pool": "68000",
+      "allocated-a": "40800",
+      "unit-b": "340"
+    }
+  },
+  "g1i-modified-partial-standard": {
+    "netIncome": "-2680",
+    "assets": "21600",
+    "liabilities": "24280",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "0",
+      "finished": "21600",
+      "material-cost": "0",
+      "labor-cost": "0",
+      "abnormal": "400",
+      "price-var": "1100",
+      "rate-var": "580",
+      "time-var": "600"
+    },
+    "answers": {
+      "standard-input-material": "11000",
+      "material-price": "1100",
+      "labor-rate": "580",
+      "normal-standard": "1600",
+      "abnormal-standard": "400",
+      "finished-standard": "21600",
+      "labor-time": "600"
+    }
+  },
+  "g1i-mix-and-yield": {
+    "netIncome": "0",
+    "assets": "0",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "standard-total-quantity": "200",
+      "actual-quantity-standard-mix": "52800",
+      "mix": "2200",
+      "yield": "4800",
+      "price": "-550",
+      "total": "6450"
+    }
+  },
+  "g1i-standard-variance-closing": {
+    "netIncome": "15500",
+    "assets": "126500",
+    "liabilities": "111000",
+    "cash": "45000",
+    "operating": "45000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "finished-a": "34000",
+      "finished-b": "15900",
+      "wip-a": "0",
+      "wip-b": "10600",
+      "wip-c": "20000",
+      "deferred": "1000",
+      "nonop": "3000",
+      "cogs": "26500",
+      "variance": "0"
+    },
+    "answers": {
+      "abnormal": "3000",
+      "supplemental-rate": "6",
+      "ending-finished": "15900",
+      "adjusted-cogs": "26500",
+      "deferred": "1000"
+    }
+  },
+  "g1i-standard-revision": {
+    "netIncome": "34000",
+    "assets": "196000",
+    "liabilities": "120000",
+    "cash": "100000",
+    "operating": "100000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "old-finished": "0",
+      "new-finished": "96000",
+      "wip": "0",
+      "cogs": "66000"
+    },
+    "answers": {
+      "old-standard": "1400",
+      "new-standard": "1200",
+      "new-budget": "80000",
+      "sales-cost": "66000",
+      "ending-stock": "96000"
+    }
+  }
+}

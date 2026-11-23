@@ -18,6 +18,7 @@ export interface Lesson {
   opening: Posting[];
   entries: { id: string; memo: string; lines: Posting[] }[];
   questions?: { id: string; prompt: string; unit?: string; options?: string[] }[];
+  sourceTables?: { title: string; headers: string[]; rows: string[][] }[];
   source: { label: string; url: string };
 }
 

@@ -1,0 +1,438 @@
+{
+  "g1r-closing-asset-retirement": {
+    "netIncome": "-25000",
+    "assets": "211000",
+    "liabilities": "24000",
+    "cash": "100000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "equipment": "123000",
+      "accum-depreciation": "-20000",
+      "deferred-cost": "8000",
+      "retirement": "-24000"
+    },
+    "answers": {
+      "accretion": "1000",
+      "liability": "24000",
+      "equipment": "103000",
+      "deferred": "8000"
+    }
+  },
+  "g1r-closing-foreign-valuation": {
+    "netIncome": "-10240",
+    "assets": "194160",
+    "liabilities": "37000",
+    "cash": "50000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "fx-deposit": "74000",
+      "fx-loan": "-37000",
+      "security-a": "44400",
+      "security-b": "17760",
+      "security-c": "8000",
+      "valuation-reserve": "-4400"
+    },
+    "answers": {
+      "deposit": "74000",
+      "exchange": "2000",
+      "valuation-reserve": "4400",
+      "security-loss": "12240"
+    }
+  },
+  "g1r-interim-reporting": {
+    "netIncome": "40000",
+    "assets": "224000",
+    "liabilities": "40000",
+    "cash": "184000",
+    "operating": "29000",
+    "investing": "15000",
+    "financing": "40000",
+    "balances": {
+      "cash": "184000",
+      "receivable": "15000",
+      "equipment": "40000",
+      "accum-depreciation": "-15000",
+      "loan": "-40000"
+    },
+    "answers": {
+      "direct": "29000",
+      "indirect": "29000",
+      "net-equipment": "25000",
+      "long-debt": "28000",
+      "cutoff": "売上78,000円と人件費34,000円"
+    }
+  },
+  "g1r-capital-movements": {
+    "netIncome": "0",
+    "assets": "163000",
+    "liabilities": "0",
+    "cash": "118000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "-22000",
+    "balances": {
+      "capital": "-118000",
+      "reserve": "-45000",
+      "patent": "45000",
+      "preferred-equity": "0"
+    },
+    "answers": {
+      "capital": "118000",
+      "reserve": "45000",
+      "split": "4500",
+      "noncash": "45000"
+    }
+  },
+  "g1r-treasury-and-options": {
+    "netIncome": "-15000",
+    "assets": "126500",
+    "liabilities": "0",
+    "cash": "104000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "4000",
+    "balances": {
+      "capital": "-136000",
+      "options": "-15000",
+      "treasury-stock": "12000",
+      "treasury-options": "0",
+      "valuation-reserve": "-2500"
+    },
+    "answers": {
+      "compensation": "15000",
+      "closing-options": "15000",
+      "total-equity-change": "6500",
+      "financing": "4000"
+    }
+  },
+  "g1r-bond-effective-interest": {
+    "netIncome": "-8000",
+    "assets": "126000",
+    "liabilities": "84000",
+    "cash": "126000",
+    "operating": "-4000",
+    "investing": "0",
+    "financing": "80000",
+    "balances": {
+      "bond": "-84000",
+      "interest": "8000",
+      "cash": "126000"
+    },
+    "answers": {
+      "interest": "8000",
+      "carrying": "84000",
+      "straight-line": "84200",
+      "maturity": "92400"
+    }
+  },
+  "g1r-bond-redemption-and-refinancing": {
+    "netIncome": "-1500",
+    "assets": "108500",
+    "liabilities": "70000",
+    "cash": "108500",
+    "operating": "0",
+    "investing": "0",
+    "financing": "-27500",
+    "balances": {
+      "bond": "0",
+      "new-bond": "-70000",
+      "early-gain": "-1000",
+      "redeem-loss": "2500"
+    },
+    "answers": {
+      "call-loss": "1500",
+      "buyback-gain": "1000",
+      "financing": "-27500"
+    }
+  },
+  "g1r-compound-funding": {
+    "netIncome": "-8000",
+    "assets": "148000",
+    "liabilities": "0",
+    "cash": "148000",
+    "operating": "-4000",
+    "investing": "0",
+    "financing": "92000",
+    "balances": {
+      "bond": "0",
+      "options": "0",
+      "capital": "-156000",
+      "interest": "8000"
+    },
+    "answers": {
+      "equity-piece": "12000",
+      "debt-before-conversion": "84000",
+      "new-capital": "96000"
+    }
+  },
+  "g1r-business-reorganization": {
+    "netIncome": "0",
+    "assets": "175000",
+    "liabilities": "15000",
+    "cash": "80000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "equipment": "0",
+      "acquired-equipment": "60000",
+      "goodwill": "5000",
+      "payable": "-15000",
+      "investment": "30000",
+      "earnings": "-5000",
+      "capital": "-155000"
+    },
+    "answers": {
+      "merger-goodwill": "5000",
+      "exchange-shares": "1200",
+      "spin-net-assets": "20000",
+      "transfer-shares": "1950",
+      "liquidation-residual": "11000"
+    }
+  },
+  "g1r-foreign-branch-and-profit": {
+    "netIncome": "18000",
+    "assets": "120000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "receivable": "62000",
+      "inventory": "58000",
+      "head-branch": "0",
+      "branch-head": "0",
+      "internal-sales": "0",
+      "cost": "16000"
+    },
+    "answers": {
+      "receivable": "62000",
+      "fx-gain": "4000",
+      "profit": "4000",
+      "inventory": "58000"
+    }
+  },
+  "g1r-step-acquisition": {
+    "netIncome": "6000",
+    "assets": "276000",
+    "liabilities": "30000",
+    "cash": "146000",
+    "operating": "0",
+    "investing": "-54000",
+    "financing": "0",
+    "balances": {
+      "cash": "146000",
+      "investment": "0",
+      "acquired-equipment": "100000",
+      "goodwill": "30000",
+      "payable": "-30000",
+      "nci": "-20000"
+    },
+    "answers": {
+      "old-holding": "6000",
+      "net-assets": "100000",
+      "nci": "20000",
+      "goodwill": "30000",
+      "investing": "-54000",
+      "alternative-dtl": "5000",
+      "alternative-goodwill": "34000"
+    }
+  },
+  "g1r-retain-control": {
+    "netIncome": "0",
+    "assets": "192000",
+    "liabilities": "50000",
+    "cash": "92000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "-8000",
+    "balances": {
+      "nci": "-37500",
+      "earnings": "-104500"
+    },
+    "answers": {
+      "ownership": "75",
+      "closing-nci": "37500",
+      "parent-change": "-500"
+    }
+  },
+  "g1r-lose-control": {
+    "netIncome": "22000",
+    "assets": "196000",
+    "liabilities": "0",
+    "cash": "170000",
+    "operating": "0",
+    "investing": "50000",
+    "financing": "0",
+    "balances": {
+      "retained-investment": "26000",
+      "equipment": "0",
+      "goodwill": "0",
+      "loan": "0",
+      "nci": "0",
+      "gain": "-22000"
+    },
+    "answers": {
+      "disposed-net-assets": "90000",
+      "disposal-gain": "22000",
+      "investing": "50000"
+    }
+  },
+  "g1r-equity-method": {
+    "netIncome": "14400",
+    "assets": "156200",
+    "liabilities": "0",
+    "cash": "82700",
+    "operating": "0",
+    "investing": "2700",
+    "financing": "0",
+    "balances": {
+      "associate-investment": "73500",
+      "affiliate-profit": "-14400",
+      "valuation-reserve": "-1800"
+    },
+    "answers": {
+      "basis-depreciation": "600",
+      "affiliate-profit": "14400",
+      "closing-investment": "73500",
+      "comprehensive-income": "16200"
+    }
+  },
+  "g1r-intragroup-equipment-tax": {
+    "netIncome": "-8000",
+    "assets": "122000",
+    "liabilities": "0",
+    "cash": "60000",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "equipment": "70000",
+      "accum-depreciation": "-14000",
+      "gain": "0",
+      "deferred-tax-asset": "6000",
+      "group-receivable": "0",
+      "group-payable": "0"
+    },
+    "answers": {
+      "extra-depreciation": "6000",
+      "equipment": "56000",
+      "deferred-tax": "6000",
+      "upstream-nci": "4500"
+    }
+  },
+  "g1r-foreign-subsidiary": {
+    "netIncome": "15000",
+    "assets": "155000",
+    "liabilities": "62000",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "receivable": "155000",
+      "payable": "-62000",
+      "capital": "-70000",
+      "translation-reserve": "-8000"
+    },
+    "answers": {
+      "assets": "155000",
+      "net-income": "15000",
+      "translation": "8000",
+      "comprehensive-income": "23000"
+    }
+  },
+  "g1r-consolidated-retirement": {
+    "netIncome": "-4350",
+    "assets": "42500",
+    "liabilities": "9950",
+    "cash": "42500",
+    "operating": "-2500",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "cash": "42500",
+      "pension": "-9950",
+      "pension-cost": "4350",
+      "retirement-oci": "1100"
+    },
+    "answers": {
+      "net-interest": "350",
+      "state-dbo": "58300",
+      "plan-assets": "48350",
+      "net-liability": "9950",
+      "comprehensive-income": "-5450"
+    }
+  },
+  "g1r-consolidated-interim-cash": {
+    "netIncome": "88000",
+    "assets": "210000",
+    "liabilities": "7000",
+    "cash": "175000",
+    "operating": "68000",
+    "investing": "-15000",
+    "financing": "-8000",
+    "balances": {
+      "parent-cash": "125000",
+      "sub-cash": "50000",
+      "receivable": "20000",
+      "loan": "-7000",
+      "equipment": "15000"
+    },
+    "answers": {
+      "operating-direct": "68000",
+      "operating-indirect": "68000",
+      "cash": "175000",
+      "transfer": "グループ内振替として純額0円"
+    }
+  },
+  "g1r-segment-reconciliation": {
+    "netIncome": "41000",
+    "assets": "241000",
+    "liabilities": "0",
+    "cash": "241000",
+    "operating": "41000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "sales": "-160000",
+      "internal-sales": "0",
+      "cost": "109000",
+      "wages": "10000",
+      "group-receivable": "0",
+      "group-payable": "0"
+    },
+    "answers": {
+      "east-result": "35000",
+      "west-result": "16000",
+      "external-sales": "160000",
+      "company-result": "41000"
+    }
+  },
+  "g1r-reporting-framework": {
+    "netIncome": "28500",
+    "assets": "70000",
+    "liabilities": "21500",
+    "cash": "70000",
+    "operating": "50000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "contract-liability": "-18000",
+      "provision": "-3500",
+      "sales": "-32000",
+      "warranty": "3500"
+    },
+    "answers": {
+      "purpose": "当期に提供したことによる業績と、期末に残る資源・義務",
+      "recognition": "保証の義務を負債として財務諸表に記入する判断",
+      "remaining-obligation": "18000",
+      "equity": "48500"
+    }
+  }
+}
