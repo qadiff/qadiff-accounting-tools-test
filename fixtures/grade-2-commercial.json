@@ -1186,5 +1186,229 @@
       "minority": "-43000",
       "minority-allocation": "7000"
     }
+  },
+  "g2c-bank-two-sided-workpaper": {
+    "netIncome": "-650",
+    "assets": "192850",
+    "liabilities": "15500",
+    "cash": "185650",
+    "operating": "3250",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "deposits-in-transit": "20200",
+      "outstanding-checks": "24500",
+      "bank-adjusted": "185650",
+      "book-error": "900",
+      "book-adjusted": "185650",
+      "receivable-restored": "7200"
+    },
+    "balances": {
+      "bank": "185650",
+      "trade-receivable": "7200",
+      "trade-payable": "-15500",
+      "bank-fee": "650"
+    }
+  },
+  "g2c-bond-seller-trade-cutoff": {
+    "netIncome": "6560",
+    "assets": "240000",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "full-accrual": "2400",
+      "current-interest": "960",
+      "sale-gain": "5600",
+      "closing-receivable": "240000",
+      "december-cash": "0",
+      "recognition-date": "12月29日の約定日"
+    },
+    "balances": {
+      "bond-settlement-receivable": "240000",
+      "bond-interest-receivable": "0",
+      "trading-security": "0",
+      "security-interest": "-960",
+      "security-gain": "-5600"
+    }
+  },
+  "g2c-bond-seller-settlement": {
+    "netIncome": "0",
+    "assets": "240000",
+    "liabilities": "0",
+    "cash": "240000",
+    "operating": "240000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "settlement-cash": "240000",
+      "remaining-receivable": "0",
+      "january-income": "0"
+    },
+    "balances": {
+      "bond-settlement-receivable": "0",
+      "bank": "240000",
+      "earnings": "-6560",
+      "capital": "-233440"
+    }
+  },
+  "g2c-shipment-receipt-year-end": {
+    "netIncome": "59500",
+    "assets": "213500",
+    "liabilities": "24000",
+    "cash": "24000",
+    "operating": "24000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "a-date": "12月30日",
+      "b-date": "12月31日",
+      "c-date": "1月5日",
+      "december-sales": "136000",
+      "december-cost": "76500",
+      "closing-stock": "53500",
+      "contract-liability": "24000"
+    },
+    "balances": {
+      "sales": "-136000",
+      "trade-receivable": "136000",
+      "cogs": "76500",
+      "contract-liability": "-24000",
+      "stock": "53500"
+    }
+  },
+  "g2c-temporary-differences-reversal": {
+    "netIncome": "-28240",
+    "assets": "151000",
+    "liabilities": "5600",
+    "cash": "47000",
+    "operating": "-18000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "ending-book-basis": "104000",
+      "ending-tax-basis": "84000",
+      "ending-temporary-difference": "20000",
+      "ending-deferred-liability": "5600",
+      "deferred-liability-reversal": "2800",
+      "deferred-asset-reversal": "5040",
+      "net-deferred-tax": "2240"
+    },
+    "balances": {
+      "accum-equipment": "-56000",
+      "deferred-tax-liability": "-5600",
+      "deferred-tax-asset": "0",
+      "warranty": "0",
+      "tax-adjustment": "2240"
+    }
+  },
+  "g2c-branch-close-corrections": {
+    "netIncome": "46800",
+    "assets": "198600",
+    "liabilities": "19800",
+    "cash": "117600",
+    "operating": "46600",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "before-branch-correction": "39200",
+      "branch-missing": "23200",
+      "branch-cash-correction": "900",
+      "combined-stock": "30000",
+      "combined-payable": "19800",
+      "combined-profit": "46800",
+      "combined-cash": "117600"
+    },
+    "balances": {
+      "branch-account": "0",
+      "head-account": "0",
+      "head-cash": "99800",
+      "branch-cash": "17800",
+      "head-inventory": "24000",
+      "branch-inventory": "6000",
+      "branch-trade-payable": "-6800",
+      "branch-expense": "3200"
+    }
+  },
+  "g2c-consolidated-downstream-land-workpaper": {
+    "netIncome": "43000",
+    "assets": "353000",
+    "liabilities": "60000",
+    "cash": "167000",
+    "operating": "7000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "land-before-elimination": "67000",
+      "gain-elimination": "25000",
+      "land-after-elimination": "42000",
+      "payables-after-elimination": "60000",
+      "combined-profit": "43000",
+      "minority-profit": "5000",
+      "parent-profit": "38000",
+      "minority-ending": "35000"
+    },
+    "balances": {
+      "land": "42000",
+      "land-sale-gain": "0",
+      "group-receivable": "0",
+      "group-payable": "0",
+      "subsidiary-stock": "0",
+      "minority": "-35000",
+      "minority-allocation": "5000"
+    }
+  },
+  "g2c-equity-rollforward": {
+    "netIncome": "32700",
+    "assets": "233400",
+    "liabilities": "4500",
+    "cash": "202700",
+    "operating": "32700",
+    "investing": "0",
+    "financing": "26000",
+    "answers": {
+      "closing-capital": "114000",
+      "closing-premium": "37400",
+      "closing-reserve": "15200",
+      "closing-earnings": "57600",
+      "closing-fair-value": "4700",
+      "closing-equity": "228900",
+      "dividend-payable": "4500"
+    },
+    "balances": {
+      "capital": "-114000",
+      "share-premium": "-37400",
+      "voluntary-reserve": "-15200",
+      "earnings": "-24900",
+      "fair-value-reserve": "-4700",
+      "dividend-payable": "-4500",
+      "other-security": "30700"
+    }
+  },
+  "g2c-double-declining-threshold": {
+    "netIncome": "-89999",
+    "assets": "81001",
+    "liabilities": "0",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "normal-rate": "40",
+      "threshold": "27000",
+      "a-depreciation": "36000",
+      "b-before-switch": "21600",
+      "b-depreciation": "27000",
+      "c-depreciation": "26999",
+      "ending-carrying": "81001",
+      "equal-to-threshold": "通常の償却率を維持"
+    },
+    "balances": {
+      "equipment": "750000",
+      "accum-equipment": "-668999",
+      "depreciation": "89999"
+    }
   }
 }

@@ -799,5 +799,332 @@
       "work": "7000",
       "mirror": "工場（内部連絡勘定）"
     }
+  },
+  "g2i-purchase-freight-close": {
+    "netIncome": "21000",
+    "assets": "175000",
+    "liabilities": "54000",
+    "cash": "150700",
+    "operating": "50700",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "18900",
+      "material-freight": "0",
+      "purchase-variance": "0",
+      "wip": "0",
+      "finished": "5400",
+      "cogs": "33000"
+    },
+    "answers": {
+      "planned-freight": "2700",
+      "planned-receipt": "56700",
+      "actual-acquisition": "57300",
+      "variance": "600",
+      "issued": "37800",
+      "adjusted-cogs": "33000",
+      "profit": "21000"
+    }
+  },
+  "g2i-payroll-job-close": {
+    "netIncome": "27000",
+    "assets": "136000",
+    "liabilities": "12600",
+    "cash": "125000",
+    "operating": "25000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "accrued": "-8200",
+      "tax-held": "-4400",
+      "wages": "0",
+      "overhead": "0",
+      "wip": "0",
+      "finished": "11000",
+      "cogs": "45000"
+    },
+    "answers": {
+      "direct": "48000",
+      "indirect": "8000",
+      "consumed": "56000",
+      "gross-pay": "51400",
+      "net-pay": "47000",
+      "cost-per-item": "1000",
+      "cogs": "45000",
+      "profit": "27000"
+    }
+  },
+  "g2i-departments-order-close": {
+    "netIncome": "36400",
+    "assets": "137600",
+    "liabilities": "101200",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "power": "0",
+      "cut": "0",
+      "assembly": "0",
+      "overhead-variance": "0",
+      "wip-a": "0",
+      "wip-b": "45200",
+      "rec": "84000",
+      "finished-a": "8400",
+      "cogs": "47600",
+      "accrued": "-71200",
+      "payable": "-30000",
+      "materials": "0"
+    },
+    "answers": {
+      "power-primary": "7200",
+      "cut-secondary": "18600",
+      "assembly-secondary": "16600",
+      "cut-rate": "200",
+      "assembly-rate": "180",
+      "applied-a": "19800",
+      "order-a": "58800",
+      "order-b": "45200",
+      "overapplied": "2800",
+      "adjusted-cogs": "47600",
+      "profit": "36400"
+    }
+  },
+  "g2i-shrinkage-average-close": {
+    "netIncome": "16150",
+    "assets": "64550",
+    "liabilities": "37800",
+    "cash": "55250",
+    "operating": "55250",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "7000",
+      "finished": "2300",
+      "cogs": "39100",
+      "payable": "-19800",
+      "accrued": "-18000"
+    },
+    "answers": {
+      "net-input": "90",
+      "materials-equivalent": "110",
+      "conversion-equivalent": "100",
+      "materials-rate": "240",
+      "conversion-rate": "220",
+      "finished-cost": "41400",
+      "ending-wip": "7000",
+      "cogs": "39100",
+      "ending-finished": "2300",
+      "profit": "16150"
+    }
+  },
+  "g2i-shrinkage-fifo-close": {
+    "netIncome": "15350",
+    "assets": "63750",
+    "liabilities": "37800",
+    "cash": "55250",
+    "operating": "55250",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "6400",
+      "finished": "2100",
+      "cogs": "39900",
+      "payable": "-19800",
+      "accrued": "-18000"
+    },
+    "answers": {
+      "net-input": "90",
+      "materials-equivalent": "90",
+      "conversion-equivalent": "90",
+      "materials-rate": "220",
+      "conversion-rate": "200",
+      "finish-opening": "12600",
+      "finished-cost": "42000",
+      "ending-wip": "6400",
+      "cogs": "39900",
+      "ending-finished": "2100",
+      "profit": "15350"
+    }
+  },
+  "g2i-standard-single-wip-close": {
+    "netIncome": "14260",
+    "assets": "66700",
+    "liabilities": "52440",
+    "cash": "50500",
+    "operating": "50500",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "9300",
+      "finished": "6900",
+      "cogs": "36240",
+      "material-variance": "0",
+      "labor-variance": "0",
+      "overhead-variance": "0",
+      "sales-exp": "2000"
+    },
+    "answers": {
+      "wip-at-input": "50700",
+      "materials-equivalent": "80",
+      "conversion-equivalent": "70",
+      "standard-hours": "105",
+      "price-variance": "-820",
+      "quantity-variance": "480",
+      "rate-variance": "1080",
+      "efficiency-variance": "600",
+      "overhead-variance": "400",
+      "transferred-cost": "41400",
+      "ending-wip": "9300",
+      "net-variance": "1740",
+      "adjusted-cogs": "36240",
+      "profit": "14260"
+    }
+  },
+  "g2i-standard-partial-wip-close": {
+    "netIncome": "14260",
+    "assets": "66700",
+    "liabilities": "52440",
+    "cash": "50500",
+    "operating": "50500",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "9300",
+      "finished": "6900",
+      "cogs": "36240",
+      "material-variance": "0",
+      "labor-variance": "0",
+      "overhead-variance": "0",
+      "sales-exp": "2000"
+    },
+    "answers": {
+      "wip-at-input": "52440",
+      "materials-equivalent": "80",
+      "conversion-equivalent": "70",
+      "standard-hours": "105",
+      "price-variance": "-820",
+      "quantity-variance": "480",
+      "rate-variance": "1080",
+      "efficiency-variance": "600",
+      "overhead-variance": "400",
+      "transferred-cost": "41400",
+      "ending-wip": "9300",
+      "net-variance": "1740",
+      "adjusted-cogs": "36240",
+      "profit": "14260"
+    }
+  },
+  "g2i-cvp-absorption-forecast": {
+    "netIncome": "25200",
+    "assets": "125200",
+    "liabilities": "0",
+    "cash": "114000",
+    "operating": "14000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "0",
+      "finished": "11200",
+      "cogs": "44800",
+      "sales-exp": "10000"
+    },
+    "answers": {
+      "high-low-unit": "400",
+      "high-low-fixed": "16000",
+      "high-low-forecast": "60000",
+      "base-contribution": "44000",
+      "base-break-even": "40",
+      "direct-profit": "22000",
+      "absorption-profit": "25200",
+      "inventory-bridge": "3200",
+      "price-only": "29200",
+      "variable-only": "18800",
+      "fixed-only": "17000",
+      "new-break-even": "45",
+      "new-production-cost": "64400",
+      "new-profit": "27000"
+    }
+  },
+  "g2i-cvp-variable-forecast": {
+    "netIncome": "22000",
+    "assets": "122000",
+    "liabilities": "0",
+    "cash": "114000",
+    "operating": "14000",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "wip": "0",
+      "finished": "8000",
+      "cogs": "32000",
+      "fixed-production": "16000",
+      "sales-exp": "10000"
+    },
+    "answers": {
+      "high-low-unit": "400",
+      "high-low-fixed": "16000",
+      "high-low-forecast": "60000",
+      "base-contribution": "44000",
+      "base-break-even": "40",
+      "direct-profit": "22000",
+      "absorption-profit": "25200",
+      "inventory-bridge": "3200",
+      "price-only": "29200",
+      "variable-only": "18800",
+      "fixed-only": "17000",
+      "new-break-even": "45",
+      "new-production-cost": "64400",
+      "new-profit": "27000"
+    }
+  },
+  "g2i-factory-mirror-close": {
+    "netIncome": "0",
+    "assets": "23700",
+    "liabilities": "23700",
+    "cash": "0",
+    "operating": "0",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "materials": "7500",
+      "wip": "9600",
+      "finished": "6600",
+      "head-office": "-23700"
+    },
+    "answers": {
+      "sent-material": "37500",
+      "paid-labor": "32400",
+      "conversion-rate": "600",
+      "transfer-cost": "46200",
+      "ending-wip": "9600",
+      "head-office-balance": "23700",
+      "transfer-side": "本社（内部連絡勘定）"
+    }
+  },
+  "g2i-hq-mirror-close": {
+    "netIncome": "24500",
+    "assets": "124500",
+    "liabilities": "0",
+    "cash": "93100",
+    "operating": "-6900",
+    "investing": "0",
+    "financing": "0",
+    "balances": {
+      "factory": "23700",
+      "finished": "7700",
+      "cogs": "38500",
+      "sales": "-63000"
+    },
+    "answers": {
+      "sent-material": "37500",
+      "paid-labor": "32400",
+      "conversion-rate": "600",
+      "transfer-cost": "46200",
+      "factory-balance": "23700",
+      "external-cogs": "38500",
+      "profit": "24500",
+      "transfer-side": "工場（内部連絡勘定）"
+    }
   }
 }

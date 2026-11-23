@@ -672,6 +672,24 @@
       "ap": "-31000"
     }
   },
+  "g3-bad-debt-allowance-reversal": {
+    "netIncome": "0",
+    "assets": "115500",
+    "liabilities": "0",
+    "cash": "40000",
+    "operating": "20000",
+    "investing": "0",
+    "financing": "0",
+    "answers": {
+      "required": "2000",
+      "reversal": "2500"
+    },
+    "balances": {
+      "ar": "80000",
+      "allowance": "-4500",
+      "cash": "40000"
+    }
+  },
   "g3-closing-and-carryforward": {
     "netIncome": "7800",
     "assets": "80800",
