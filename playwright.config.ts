@@ -11,6 +11,7 @@ export default defineConfig({
   testDir: './specs',
   workers: 4,
   forbidOnly: Boolean(process.env.CI),
+  captureGitInfo: process.env.ACCOUNTING_EVIDENCE_EXPORT === '1' ? { commit: false, diff: false } : undefined,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,

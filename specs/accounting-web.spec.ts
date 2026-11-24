@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { attachEvidence } from '../support/evidence.js';
 import { reference, sortedReport, type Lesson } from '../support/reference.js';
 
 interface Statements {
@@ -118,7 +119,7 @@ async function expectRejectedDraft(page: Page, code: string, entryId: string) {
 }
 
 for (const lesson of lessons) {
-  test(`${lesson.title}の3表と出典を表示する`, async ({ page, request }) => {
+  test(`${lesson.title}の3表と出典を表示する`, async ({ page, request }, testInfo) => {
     const calculation = page.waitForResponse(response =>
       new URL(response.url()).pathname === '/api/calculate' &&
       response.request().method() === 'POST' && response.request().postDataJSON().lessonId === lesson.id,
@@ -142,7 +143,10 @@ for (const lesson of lessons) {
     await expect(sourceLink).toHaveAttribute('href', selected.source.url);
     const report = await calculation;
     expect(report.status()).toBe(200);
-    expect(sortedReport(await report.json())).toEqual(reference(selected));
+    const actual = sortedReport(await report.json());
+    const expected = reference(selected);
+    expect(actual).toEqual(expected);
+    await attachEvidence(testInfo, 'lesson-evidence', { lesson: selected, actual, expected, answers: {} });
   });
 }
 

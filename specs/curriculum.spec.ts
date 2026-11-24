@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { attachEvidence, type CoverageTopic } from '../support/evidence.js';
 import { reference, sortedReport, type Lesson, type WebReport } from '../support/reference.js';
 
 interface ExpectedLesson {
@@ -12,17 +13,6 @@ interface ExpectedLesson {
   financing: string;
   balances?: Record<string, string>;
   answers: Record<string, string>;
-}
-
-interface CoverageTopic {
-  id: string;
-  title: string;
-  grade: number;
-  category: string;
-  section: string;
-  page: number;
-  source: { label: string; url: string };
-  lessonIds: string[];
 }
 
 interface RequiredRows {
@@ -118,7 +108,7 @@ async function answerQuestions(page: Page, lesson: Lesson, expected: ExpectedLes
 
 test.describe.configure({ mode: 'parallel' });
 
-test('2026年度の出題論点・教材・独立期待値が相互に対応する', async ({ request }) => {
+test('2026年度の出題論点・教材・独立期待値が相互に対応する', async ({ request }, testInfo) => {
   const [coverage, lessons] = await Promise.all([
     getJson<{ edition: string; sourceUrl: string; lessonCount: number; topics: CoverageTopic[] }>(request, '/api/coverage'),
     getJson<Lesson[]>(request, '/api/lessons'),
@@ -170,10 +160,17 @@ test('2026年度の出題論点・教材・独立期待値が相互に対応す�
       expect(question).not.toHaveProperty('formula');
     }
   }
+  await attachEvidence(testInfo, 'curriculum-evidence', {
+    edition: coverage.edition,
+    sourceUrl: coverage.sourceUrl,
+    officialPositions: requiredRows.flatMap(course => course.rows).reduce((sum, row) => sum + row.items.length, 0),
+    topics: coverage.topics,
+    lessonIds: lessons.map(lesson => lesson.id),
+  });
 });
 
 for (const [id, expected] of expectedLessons) {
-  test(id + 'の仕訳、帳簿、3表、確認問題を照合する', async ({ page, request }) => {
+  test(id + 'の仕訳、帳簿、3表、確認問題を照合する', async ({ page, request }, testInfo) => {
     const [report, catalog] = await Promise.all([
       openExample(page, id),
       getJson<Lesson[]>(request, '/api/lessons'),
@@ -181,7 +178,9 @@ for (const [id, expected] of expectedLessons) {
     const lesson = catalog.find(item => item.id === id);
     if (!lesson) throw new Error('Missing lesson ' + id);
     expectGolden(report, expected);
-    expect(sortedReport(report)).toEqual(reference(lesson));
+    const actual = sortedReport(report);
+    const referenceReport = reference(lesson);
+    expect(actual).toEqual(referenceReport);
     await expect(page.getByTestId('pl-net-income')).toHaveText(format(expected.netIncome));
     await page.getByTestId('tab-bs').click();
     await expect(page.getByTestId('bs-assets')).toHaveText(format(expected.assets));
@@ -195,6 +194,7 @@ for (const [id, expected] of expectedLessons) {
     await expect(page.getByTestId('cs-closing-cash')).toHaveText(format(expected.cash));
     await expect(page.getByTestId('source-link')).toHaveAttribute('href', lesson.source.url);
     await answerQuestions(page, lesson, expected);
+    await attachEvidence(testInfo, 'lesson-evidence', { lesson, actual, expected: referenceReport, answers: expected.answers });
   });
 }
 

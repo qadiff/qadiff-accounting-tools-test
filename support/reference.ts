@@ -11,12 +11,14 @@ interface Posting {
 export interface Lesson {
   id: string;
   title: string;
+  description?: string;
   grade: number;
   category: string;
   topicIds?: string[];
   accounts: { id: string; name: string; kind: AccountKind }[];
   opening: Posting[];
   entries: { id: string; memo: string; lines: Posting[] }[];
+  guide?: { profitAndLoss: string; balanceSheet: string; cashFlow: string; tryIt: string };
   questions?: { id: string; prompt: string; unit?: string; options?: string[] }[];
   sourceTables?: { title: string; headers: string[]; rows: string[][] }[];
   source: { label: string; url: string };

@@ -2,6 +2,23 @@
 
 Playwright と Chromium で、2026年度の日商簿記3級・2級と、1級の各国で使える論点の教材 Web を検証します。実際の ASP.NET Core アプリが Lean Core の実行ファイルを呼び出します。[教材の対応範囲](../qadiff-accounting-tools/docs/curriculum-evidence.ja.md)
 
+## 検証サイト
+
+演習を検索して、資料・仕訳・試算表と、PL・BS・CSの実測値と期待値を確認できます。各設問の期待値、Coreの再検証結果、Playwrightの全実行結果も載せています。
+
+以下の実行環境を用意し、Coreの `lean-toolchain` に対応する `lake` と Python 3 を PATH に入れます。
+
+```sh
+npm ci
+npx playwright install chromium
+npm run site:build
+npm run site:serve
+```
+
+[http://127.0.0.1:4173](http://127.0.0.1:4173) で開きます。`dist/` に生成されたサイトは静的HTTPサーバーで配信できます。ビルドは隣接するCoreをコンパイルしてLeanの実行テストと公理の検査を行い、同じ実行ファイルで全Playwrightテストを行います。通過したテストの計算結果、実行日時、3リポジトリのコミットとCore実行ファイルのSHA-256を記録します。
+
+「この演習を試す」から実際の教材を操作するには [Accounting Web](../qadiff-accounting-tools/README.md#run-the-bookkeeping-web-app) も起動します。既定のリンク先は `http://localhost:5080/` です。別のURLを使う場合は `ACCOUNTING_WORKSHEET_URL` に末尾が `/` のURLを指定して、サイトを生成します。試算表と3表を計算する際、Accounting WebはC# SDKの `AccountingCoreClient` を使い、SDKがLeanでビルドした `accounting-core` をJSON入出力で呼び出します。
+
 ## 実行
 
 Node.js 24 以降、Accounting Tools の `global.json` が指定する .NET 10 SDK、隣接する `qadiff-accounting-tools` が必要です。既定の Core を使う場合は、隣接する `qadiff-accounting-core` と、初回のビルドに必要な `lake` が必要です。Lean のバージョンは Core の `lean-toolchain` に従います。
