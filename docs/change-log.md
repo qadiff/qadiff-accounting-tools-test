@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 2026-11-25 レビュー指摘の修正
+
+- ビルドのロックを `support/build-lock.mjs` に切り出し、持ち主のPIDを書き込む。持ち主のプロセスが終了している、またはロックが10分より古い場合は、待っている側が名前変更で引き継ぐ。SIGKILL で止めた実行のロックが後続の実行を10分間待たせることがなくなる。PIDのないロックは約30秒だけ生きているとみなす。単体テストは `tests/build-lock.test.mjs`。コメントも実態に合わせ、同時に動かした複数の実行の競合を防ぐものと明記した。
+- `support/fake-core.mjs` は、失敗の印がない要求を `FAKE_CORE_DELEGATE` の本物の Core に転送する。`core-garbage` は出力を書き切ってから終了する。
+- `specs/core-failures.spec.ts` の画面の回復テストは、1台目の Web に回答を取りに行く代わりに、最初の要求だけを `core-crash` にして、次の計算を同じ2台目の Web で本物の Core に通す。`ACCOUNTING_E2E_MAIN_URL` は廃止した。
+- クラッシュ・不正な応答・混雑のテストの最後に、同じホストが200を返すことを確認する。タイムアウトの上限は5秒から10秒に緩め、混雑のコメントを実際の確認内容（1件以上が503 `CORE_BUSY`）に合わせた。
+- 教材の比較は、精算表、勘定元帳、仕訳の借方・貸方合計を `support/reference.ts` の独立した期待値と照合する。`tests/browser-arithmetic.test.mjs` は、`wwwroot` で `cvp.js` の `Math.PI` 以外の `Math.` を禁止する。
+
 ## 2026-11-25 一括検証の修正
 
 - `npm run verify:all` は、見つけた `lake` のディレクトリを PATH に加える。Coreの公理監査 `scripts/check_proofs.py` が `lake` を名前で呼ぶため、elan が PATH にない環境では監査の手前で失敗していた。

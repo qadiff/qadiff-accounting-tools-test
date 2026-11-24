@@ -49,11 +49,11 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 
 ## Coreの失敗経路
 
-`specs/core-failures.spec.ts` は、実際の Web ホストが Core の失敗をどう返すかを確認します。`playwright.config.ts` は通常のサーバーの次のポート（既定では `45880`）に2台目の Web を起動します。2台目は `ACCOUNTING_CORE_BIN` に `support/fake-core.mjs` を指定し、`Accounting__CoreTimeoutSeconds=2` で Core の制限時間を2秒にします。丸め設定の保存先は1台目と同じく実行ごとの一時ディレクトリです。専用のプロジェクト `chromium-core-failures` だけがこのサーバーを使い、ほかのプロジェクトはこの spec を実行しません。
+`specs/core-failures.spec.ts` は、実際の Web ホストが Core の失敗をどう返すかを確認します。`playwright.config.ts` は通常のサーバーの次のポート（既定では `45880`）に2台目の Web を起動します。2台目は `ACCOUNTING_CORE_BIN` に `support/fake-core.mjs` を指定し、環境変数 `FAKE_CORE_DELEGATE` に1台目と同じ本物の Core を指定し、`Accounting__CoreTimeoutSeconds=2` で Core の制限時間を2秒にします。丸め設定の保存先は1台目と同じく実行ごとの一時ディレクトリです。専用のプロジェクト `chromium-core-failures` だけがこのサーバーを使い、ほかのプロジェクトはこの spec を実行しません。
 
-`fake-core.mjs` は標準入力の JSON に含まれる仕訳IDで動作を変えます。`core-timeout` は30秒待ち（Web が2秒で打ち切り503）、`core-crash` は標準エラーに書いて終了コード1、`core-garbage` は `not json` を出力して終了コード0、`core-slow` は1.5秒待って終了コード1。それ以外は終了コード1です。30件の同時リクエストでは、同時実行2と待機16を超えた分が503 `CORE_BUSY` になり、500は返らないことを確認します。画面では、失敗後にエラー文が表示され、次の計算で消えることを確認します（次の計算の応答は1台目の Web から取得します）。Core の拒否（入力が原因の422 `CORE_REJECTED`）は実際の Core を使う通常のテストで確認します。
+`fake-core.mjs` は標準入力の JSON に含まれる仕訳IDで動作を変えます。`core-timeout` は30秒待ち（Web が2秒で打ち切り503）、`core-crash` は標準エラーに書いて終了コード1、`core-garbage` は `not json` を出力して終了コード0、`core-slow` は1.5秒待って終了コード1。失敗の印がない要求は `FAKE_CORE_DELEGATE` の本物の Core に転送し、標準出力・標準エラー・終了コードをそのまま返します（未設定なら終了コード1）。30件の同時リクエストでは、同時実行2と待機16を超えた分が503 `CORE_BUSY` になり、500は返らないことを確認します。クラッシュ・不正な応答・混雑の各テストの最後には、通常の仕訳が同じホストで200になることを確認し、ホストが回復して同時実行の枠を解放したことを示します。画面では、最初の計算の要求だけに `core-crash` の印を付けて失敗させ、エラー文が表示されることを確認します。次の計算は同じ2台目の Web が本物の Core に転送して成功し、エラー文が消えて教材の数値が表示されます。Core の拒否（入力が原因の422 `CORE_REJECTED`）は実際の Core を使う通常のテストで確認します。
 
-2台の Web は同じプロジェクトを同時にビルドするため、`support/start-web.mjs` はビルドを一時ディレクトリのロックで1台ずつ行います。
+1回の実行内の2台の Web は Playwright が順に起動するため、ビルドが重なることはありません。ただし別のポートで同時に動かした複数の実行は同じプロジェクトの `obj` を共有するため、`support/build-lock.mjs` が一時ディレクトリのロックでビルドを1つずつ行います。ロックには持ち主のPIDを書き、持ち主のプロセスが終了していれば（SIGKILL で止めた場合など）次の実行がロックを引き継ぎます。PIDの再利用に備え、10分を過ぎたロックも古いものとみなします。
 
 失敗経路だけを実行するには `npm test -- --project=chromium-core-failures` を実行します。
 

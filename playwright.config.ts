@@ -9,8 +9,10 @@ const baseURL = `http://127.0.0.1:${Number(port)}`;
 const failurePort = Number(port) + 1;
 if (failurePort > 65_535) throw new Error('ACCOUNTING_E2E_PORT must leave room for the failure server on the next port.');
 const failureURL = `http://127.0.0.1:${failurePort}`;
-// The failure specs also read from the normal server, so they need its address.
-process.env.ACCOUNTING_E2E_MAIN_URL = baseURL;
+// Requests that carry no failure marker go on to the same real Core the normal server uses.
+const realCore = process.env.ACCOUNTING_CORE_BIN
+  ? resolve(process.env.ACCOUNTING_CORE_BIN)
+  : resolve(import.meta.dirname, '../qadiff-accounting-core/.lake/build/bin', process.platform === 'win32' ? 'accounting-core.exe' : 'accounting-core');
 const roundingSpec = '**/rounding.spec.ts';
 const failureSpec = '**/core-failures.spec.ts';
 
@@ -52,13 +54,15 @@ export default defineConfig({
       stderr: 'pipe',
     },
     {
-      // The same web host, wired to a Core that only fails and a 2 s Core timeout.
+      // The same web host, wired to a Core that fails on demand (else forwards to the real Core) and a 2 s Core timeout.
+      // It must stay after the normal server: start-web.mjs builds a missing default Core before the first server starts.
       command: 'node support/start-web.mjs',
       url: `${failureURL}/health`,
       cwd: import.meta.dirname,
       env: {
         ACCOUNTING_E2E_URL: failureURL,
         ACCOUNTING_CORE_BIN: resolve(import.meta.dirname, 'support/fake-core.mjs'),
+        FAKE_CORE_DELEGATE: realCore,
         Accounting__CoreTimeoutSeconds: '2',
         Logging__LogLevel__Default: 'Warning',
       },
