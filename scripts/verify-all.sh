@@ -8,6 +8,9 @@ core="$root/qadiff-accounting-core"
 tools="$root/qadiff-accounting-tools"
 tests="$root/qadiff-accounting-tools-test"
 lake=${LAKE:-$(command -v lake || echo "$HOME/.elan/bin/lake")}
+# Core's proof audit runs `lake` by name, so the toolchain found here must also be on PATH.
+PATH="$(dirname "$lake"):$PATH"
+export PATH
 python=${PYTHON:-python3}
 binary="$core/.lake/build/bin/accounting-core"
 

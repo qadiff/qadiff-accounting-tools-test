@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 2026-11-25 一括検証の修正
+
+- `npm run verify:all` は、見つけた `lake` のディレクトリを PATH に加える。Coreの公理監査 `scripts/check_proofs.py` が `lake` を名前で呼ぶため、elan が PATH にない環境では監査の手前で失敗していた。
+
 ## 2026-11-25 Coreの失敗経路の検証
 
 - `support/fake-core.mjs` を追加し、2台目の Web（次のポート、Core の制限時間2秒）に対する新しいプロジェクト `chromium-core-failures` と `specs/core-failures.spec.ts` を追加する。タイムアウト、異常終了、JSONでない応答は503 `CORE_UNAVAILABLE`、30件の同時実行は503 `CORE_BUSY` と `CORE_UNAVAILABLE` のみで500なし。失敗後の画面のエラー表示と次の計算での回復も確認する。
