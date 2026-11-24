@@ -280,3 +280,34 @@ test('390px幅でも教材の選択と3表の切り替えができる', async ({
     return root.scrollWidth - root.clientWidth;
   })).toBe(0);
 });
+
+test('入力が原因のCoreの拒否を、計算サービスの停止ではなく422で返す', async ({ request }) => {
+  // The opening accepts 1024 digits for a debit and 1023 for a credit, so eleven credits balance one debit of
+  // 1024 nines. A journal adding 1 then makes a total of 1025 characters, which Core rejects with LIMIT_RESULT.
+  const credits = [
+    'bank', 'trade-receivable', 'subsidiary-stock', 'equipment', 'trade-payable', 'capital', 'earnings',
+    'subsidiary-capital', 'subsidiary-earnings', 'minority', 'minority-allocation',
+  ];
+  const opening = [
+    { account: 'goodwill', side: 'debit', amount: '9'.repeat(1024) },
+    ...credits.map((account, index) => ({ account, side: 'credit', amount: index < 10 ? '9'.repeat(1023) : '9' })),
+  ];
+  const data = {
+    lessonId: 'g2c-second-year-consolidated-worksheet',
+    opening,
+    entries: [{ id: 'add-one', memo: '1円を加える', lines: [
+      { account: 'goodwill', side: 'debit', amount: '1' },
+      { account: 'service-sales', side: 'credit', amount: '1' },
+    ] }],
+  };
+  const response = await request.post('/api/calculate', { data });
+  expect(response.status()).toBe(422);
+  expect(await response.json()).toEqual({
+    code: 'CORE_REJECTED',
+    message: '入力をCoreが受け付けませんでした。内容を確認してください。',
+    coreCode: 'LIMIT_RESULT',
+  });
+
+  // Without the extra yen the same opening is accepted.
+  await expect(await request.post('/api/calculate', { data: { ...data, entries: [] } })).toBeOK();
+});
