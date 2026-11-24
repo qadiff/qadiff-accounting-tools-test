@@ -124,8 +124,11 @@ export function sortedReport(report: WebReport): WebReport {
     left.account < right.account ? -1 : left.account === right.account ? 0 : 1;
   const { profitAndLoss: pl, balanceSheet: bs, ledger } = report;
   const section = ({ lines, total }: StatementSection) => ({ lines: [...lines].sort(byAccount), total });
+  // Only the fields of WebReport are compared; the response also carries worksheet, accountLedgers and entryTotals.
   return {
-    ...report,
+    unit: report.unit,
+    cashFlow: report.cashFlow,
+    matchesExample: report.matchesExample,
     profitAndLoss: { ...pl, revenue: section(pl.revenue), expenses: section(pl.expenses) },
     balanceSheet: { ...bs, assets: section(bs.assets), liabilities: section(bs.liabilities), equity: section(bs.equity) },
     ledger: { rows: [...ledger.rows].sort(byAccount), carryForward: [...ledger.carryForward].sort(byAccount) },
