@@ -86,3 +86,41 @@ test('stops waiting when shutdown is requested', async t => {
   assert.equal(result, false);
   assert.equal(ran, false);
 });
+
+test('lets only one of two concurrent callers build at a time', async t => {
+  const lock = await temporaryLock(t);
+  let active = 0;
+  let most = 0;
+  const build = () => withBuildLock(async () => {
+    most = Math.max(most, ++active);
+    await sleep(100);
+    active -= 1;
+  }, options(lock));
+  assert.deepEqual(await Promise.all([build(), build()]), [true, true]);
+  assert.equal(most, 1);
+});
+
+test('releases the lock when the build fails', async t => {
+  const lock = await temporaryLock(t);
+  await assert.rejects(withBuildLock(() => { throw new Error('build failed'); }, options(lock)), /build failed/);
+  await assert.rejects(readFile(resolve(lock, 'pid')), { code: 'ENOENT' });
+});
+
+test('takes over a live lock older than maxAge', async t => {
+  const lock = await temporaryLock(t);
+  await mkdir(lock);
+  await writeFile(resolve(lock, 'pid'), String(process.pid));
+  let ran = false;
+  await withBuildLock(() => { ran = true; }, { ...options(lock), maxAge: 0 });
+  assert.equal(ran, true);
+});
+
+test('leaves a lock that another run took over while this one was building', async t => {
+  const lock = await temporaryLock(t);
+  await withBuildLock(async () => {
+    await rm(lock, { recursive: true, force: true });
+    await mkdir(lock);
+    await writeFile(resolve(lock, 'pid'), 'other-run');
+  }, options(lock));
+  assert.equal(await readFile(resolve(lock, 'pid'), 'utf8'), 'other-run');
+});

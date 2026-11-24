@@ -137,6 +137,35 @@ test('貸倒引当金を戻し入れ、整理前後・締切後・翌期首ま�
   await expect(page.getByTestId('pl-net-income')).toHaveText('0');
 });
 
+test('貸倒引当金の残高がない期首では既存額を0として補充し、桁の大きい売掛金もCoreで計算する', async ({ request }) => {
+  // The opening has no allowance row. 100,000 × 2% = 2,000 exactly, so no rounding setting changes the result.
+  const post = (receivable: string) => request.post('/api/adjust-allowance', {
+    data: {
+      lessonId: 'g3-bad-debt-allowance-reversal',
+      opening: [
+        { account: 'ar', side: 'debit', amount: receivable },
+        { account: 'capital', side: 'credit', amount: receivable },
+      ],
+      entries: [],
+      allowanceRate: '2',
+    },
+  });
+  const response = await post('100000');
+  expect(response.status()).toBe(200);
+  const result = await response.json();
+  expect(result).toMatchObject({ receivables: '100000', existing: '0', required: '2000', increase: '2000', reversal: '0' });
+  expect(result.entry.lines).toMatchObject([
+    { account: 'allowance-charge', side: 'debit', amount: '2000' },
+    { account: 'allowance', side: 'credit', amount: '2000' },
+  ]);
+
+  // An 80-digit receivable gives a 78-digit target. Core calculates it; only the proposed journal line, which
+  // learners enter with at most 18 digits, is refused.
+  const large = await post('1' + '0'.repeat(79));
+  expect(large.status()).toBe(400);
+  expect(await large.json()).toMatchObject({ code: 'ALLOWANCE_LIMIT' });
+});
+
 test('損失と損益ゼロの締切を計算し、科目と貸借が不正な入力を拒否する', async ({ request }) => {
   const input = { lessonId: 'g3-closing-and-carryforward', closingAccount: 'retained', entries: [{
     id: 'loss', memo: '当月の追加費用', lines: [

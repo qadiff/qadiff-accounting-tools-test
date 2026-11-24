@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { request as httpRequest } from 'node:http';
 import { expect, test, type Page } from '@playwright/test';
 
 const settingsPath = '/api/settings/rounding';
@@ -166,4 +167,51 @@ test('設定APIは範囲外の精度と未対応の丸め方法を拒否する',
   const after = await request.get(settingsPath);
   await expect(after).toBeOK();
   expect(await after.json()).toEqual(previous);
+});
+
+test('大きな金額の割合を合計基準と明細基準の両方でCoreが計算する', async ({ request }) => {
+  // Two 100-digit amounts at 50 %. Every line is exact, so both bases give 1.5 × 10^99 at the default scale 4.
+  const amounts = ['1' + '0'.repeat(99), '2' + '0'.repeat(99)];
+  const expected = { amount: '15' + '0'.repeat(102), scale: 4 };
+  const total = await request.post('/api/rates/calculate', { data: { amounts, percentage: '50' } });
+  expect(total.status()).toBe(200);
+  expect((await total.json()).result).toEqual(expected);
+  try {
+    await expect(await request.put(settingsPath, { data: { ...defaults, basis: 'line' } })).toBeOK();
+    const line = await request.post('/api/rates/calculate', { data: { amounts, percentage: '50' } });
+    expect(line.status()).toBe(200);
+    const result = await line.json();
+    expect(result.steps).toHaveLength(2);
+    expect(result.result).toEqual(expected);
+  } finally {
+    await expect(await request.put(settingsPath, { data: defaults })).toBeOK();
+  }
+});
+
+test('設定APIは自分以外のホスト名を名乗る要求からの変更を拒否する', async ({ baseURL, request }) => {
+  // A page that rebinds its own domain to 127.0.0.1 arrives from loopback but sends its own Host header.
+  const before = await (await request.get(settingsPath)).json();
+  const url = new URL(settingsPath, baseURL);
+  const body = JSON.stringify({ mode: 'floor', scale: 2, basis: 'line' });
+  const reply = await new Promise<{ status: number; text: string }>((resolve, reject) => {
+    const put = httpRequest(url, {
+      method: 'PUT',
+      headers: { Host: `rebound.example:${url.port}`, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) },
+    }, response => {
+      let text = '';
+      response.setEncoding('utf8');
+      response.on('data', chunk => { text += chunk; });
+      response.on('end', () => resolve({ status: response.statusCode ?? 0, text }));
+    });
+    put.on('error', reject);
+    put.end(body);
+  });
+  try {
+    expect(reply.status).toBe(403);
+    expect(JSON.parse(reply.text)).toMatchObject({ code: 'SETTINGS_LOCAL_ONLY' });
+    expect(await (await request.get(settingsPath)).json()).toEqual(before);
+  } finally {
+    // If the check ever regresses, the later tests in this project still start from the defaults.
+    await expect(await request.put(settingsPath, { data: defaults })).toBeOK();
+  }
 });

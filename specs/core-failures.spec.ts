@@ -29,6 +29,7 @@ test('Coreが時間内に応答しないと503 CORE_UNAVAILABLEを返す', async
   expect(await response.json()).toMatchObject({ code: 'CORE_UNAVAILABLE' });
   expect(elapsed).toBeGreaterThanOrEqual(1_900);
   expect(elapsed).toBeLessThan(10_000); // The fake sleeps 30 s, so any bound well below that shows the 2 s deadline.
+  await expectHostRecovered(request);
 });
 
 test('Coreが異常終了すると503 CORE_UNAVAILABLEを返す', async ({ request }) => {
