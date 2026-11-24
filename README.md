@@ -63,6 +63,14 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 
 公式表との照合条件は [項番チェックリスト](fixtures/required-syllabus.json) にあります。期待値の追加は各級・科目の `fixtures/` に行い、問題の前提、金額と答えを確認します。
 
+## 3リポジトリの一括確認
+
+公開前のため、リポジトリをまたぐ結合はホストのCIでは動きません。ローカルで次のコマンドを実行すると、Coreの証明と実行テスト、Toolsのビルドと SDK のテスト、このリポジトリの単体テストとブラウザーテストを順に実行します。どこかで失敗すると止まります。
+
+```sh
+npm run verify:all
+```
+
 ## Leanの証拠を再実行
 
 Coreリポジトリを開き、`lean-toolchain` のLeanとPython 3を使って実行します。[Coreの保証範囲](../qadiff-accounting-core/docs/guarantees.md)
