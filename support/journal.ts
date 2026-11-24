@@ -38,15 +38,19 @@ export async function fillJournalLines(entry: Locator, lines: JournalLine[]) {
 }
 
 export async function calculate(page: Page, lessonId: string, entryCount?: number): Promise<WebReport> {
-  const calculation = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST',
-  );
-  await page.getByTestId('calculate').click();
-  const response = await calculation;
+  const button = page.getByTestId('calculate');
+  await expect(button).toBeEnabled();
+  const [response] = await Promise.all([
+    page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST',
+    ),
+    button.click(),
+  ]);
   expect(response.status()).toBe(200);
   const request = response.request().postDataJSON();
   expect(request).toMatchObject({ lessonId });
   if (entryCount !== undefined) expect(request.entries).toHaveLength(entryCount);
+  await expect(page.getByTestId('calculation-status')).toHaveText('3表を更新しました。');
   return response.json();
 }
 
@@ -56,5 +60,7 @@ export function closingBalances(report: WebReport): Record<string, string> {
 
 export async function checkExample(page: Page) {
   await page.getByTestId('check-example').click();
-  await expect(page.getByTestId('example-result')).toHaveAttribute('data-match', 'true');
+  const result = page.getByTestId('example-result');
+  await expect(result).toHaveText('例題の仕訳と一致しました。');
+  await expect(result).toHaveAttribute('data-match', 'true');
 }

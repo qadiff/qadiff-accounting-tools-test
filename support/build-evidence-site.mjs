@@ -1,9 +1,10 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { repositorySnapshot } from './revisions.mjs';
 
 const testDirectory = resolve(import.meta.dirname, '..');
 const repositories = {
@@ -27,16 +28,6 @@ function httpUrl(value, label) {
   const url = typeof value === 'string' && /^https?:\/\//i.test(value) ? URL.parse(value) : null;
   requireEvidence(url && !url.username && !url.password, `${label} must be an absolute HTTP(S) URL without credentials.`);
   return url.href;
-}
-
-function repositorySnapshot() {
-  return Object.fromEntries(Object.entries(repositories).map(([name, cwd]) => {
-    const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
-    const sha = git('rev-parse', '--verify', 'HEAD').trim();
-    requireEvidence(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha), `Invalid Git revision for ${name}.`);
-    const status = git('status', '--porcelain=v1', '-z', '--untracked-files=all');
-    return [name, { sha, status }];
-  }));
 }
 
 function run(command, args, options, captureOutput = false) {
@@ -235,7 +226,7 @@ async function buildSite() {
   requireEvidence(isText(leanToolchain), 'Missing Lean toolchain pin.');
   const siteSource = join(testDirectory, 'site');
   await Promise.all(siteFiles.map(name => access(join(siteSource, name))));
-  const snapshot = repositorySnapshot();
+  const snapshot = await repositorySnapshot(repositories);
   const revisions = Object.fromEntries(Object.entries(snapshot).map(([name, { sha, status }]) =>
     [name, { sha, dirty: status !== '' }]));
 
@@ -290,7 +281,8 @@ async function buildSite() {
     await writeJson(join(site, 'data/index.json'), index);
 
     requireEvidence(await hashCoreBinary() === coreBinarySha256, 'The Core executable changed during verification.');
-    requireEvidence(isDeepStrictEqual(snapshot, repositorySnapshot()), 'Git revision or working-tree status changed during verification.');
+    requireEvidence(isDeepStrictEqual(snapshot, await repositorySnapshot(repositories)),
+      'Git revision or working-tree files changed during verification.');
     await publishSite(site, `${staging}-previous-dist`);
     console.log(`Built dist/ from ${tests.length} passing tests and ${lessons.size} verified lessons.`);
   } finally {

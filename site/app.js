@@ -2,6 +2,7 @@ import { element } from './dom.js';
 import { renderKeyValues, renderLessonPanel } from './lesson-view.js';
 
 const byId = id => document.getElementById(id);
+const normalizeSearch = value => value.normalize('NFKC').toLowerCase();
 const number = new Intl.NumberFormat('ja-JP');
 const seconds = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 1 });
 const date = new Intl.DateTimeFormat('ja-JP', {
@@ -107,7 +108,7 @@ async function showCase(id, reveal = false) {
 function matchingLessons() {
   const grade = byId('grade').value;
   const subject = byId('subject').value;
-  const terms = byId('search').value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const terms = normalizeSearch(byId('search').value).trim().split(/\s+/).filter(Boolean);
   return [...catalog.values()].filter(lesson => (!grade || String(lesson.grade) === grade)
     && (!subject || lesson.category === subject) && terms.every(term => lesson.searchText.includes(term)));
 }
@@ -172,7 +173,7 @@ function bindExplorer() {
     const link = event.target.closest('a');
     if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    history.pushState(null, '', link.href);
+    if (link.href !== location.href) history.pushState(null, '', link.href);
     void showCase(link.dataset.lesson, true);
   });
   window.addEventListener('popstate', () => void selectFromUrl());
@@ -241,7 +242,7 @@ async function start() {
   const topicNames = new Map(evidence.topics.map(topic => [topic.id, `${topic.title} ${topic.section}`]));
   catalog = new Map(evidence.lessons.map(lesson => {
     const topics = lesson.topicIds.map(id => topicNames.get(id)).join(' ');
-    const searchText = [lesson.title, lesson.category, lesson.id, topics].join(' ').normalize('NFKC').toLowerCase();
+    const searchText = normalizeSearch([lesson.title, lesson.category, lesson.id, topics].join(' '));
     return [lesson.id, { ...lesson, searchText }];
   }));
   for (const link of document.querySelectorAll('[data-worksheet]')) {

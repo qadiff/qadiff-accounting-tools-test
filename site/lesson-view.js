@@ -47,14 +47,17 @@ function sectionTable(title, subtotalLabel, actual, expected, name) {
   return compareTable(title, rows, actual.lines.length);
 }
 
+function debitAndCredit({ side, amount: value }) {
+  return [side === 'debit' ? amount(value) : '—', side === 'credit' ? amount(value) : '—'];
+}
+
 function journalView({ lesson }, name) {
   const panels = (lesson.sourceTables ?? []).map(source => table(source.title, source.headers, source.rows));
-  const opening = lesson.opening.map(item => [name(item.account),
-    item.side === 'debit' ? amount(item.amount) : '—', item.side === 'credit' ? amount(item.amount) : '—']);
+  const opening = lesson.opening.map(item => [name(item.account), ...debitAndCredit(item)]);
   if (opening.length) panels.push(table('期首残高', ['科目', '借方（円）', '貸方（円）'], opening, { numeric: [1, 2] }));
   const postings = lesson.entries.flatMap(entry => entry.lines.map((line, index) => [
     index === 0 ? entry.memo : '〃', name(line.account),
-    line.side === 'debit' ? amount(line.amount) : '—', line.side === 'credit' ? amount(line.amount) : '—',
+    ...debitAndCredit(line),
     activityNames[line.activity] ?? '—',
   ]));
   if (postings.length) {

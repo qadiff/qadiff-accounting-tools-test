@@ -1,24 +1,35 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { addJournalEntry, calculate, fillJournalLines, openLesson } from '../support/journal.js';
+import type { Lesson, WebReport } from '../support/reference.js';
 
-async function open(page: Page, lesson: string) {
-  await page.goto('/?lesson=' + lesson);
-  await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-lesson-id', lesson);
-  await expect(page.getByTestId('calculation-status')).toHaveText('3表を更新しました。');
+interface ClosedPeriod {
+  summaryAccount: string;
+  closingAccount: string;
+  statements: Omit<WebReport, 'ledger' | 'matchesExample'>;
+  unadjusted: WebReport['ledger'];
+  adjusted: WebReport['ledger'];
+  closed: WebReport['ledger'];
+  closingEntries: { id: string; postings: WebReport['ledger']['carryForward'] }[];
+  nextOpening: Lesson['opening'];
 }
 
-async function closePeriod(page: Page) {
-  const completion = page.waitForResponse(response => new URL(response.url()).pathname === '/api/close-period');
-  await page.getByTestId('close-period').click();
-  const response = await completion;
+async function closePeriod(page: Page): Promise<ClosedPeriod> {
+  const [response] = await Promise.all([
+    page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/close-period' && response.request().method() === 'POST',
+    ),
+    page.getByTestId('close-period').click(),
+  ]);
   expect(response.status()).toBe(200);
   await expect(page.getByTestId('closing-status')).toHaveText('締切仕訳と翌期首の残高を計算しました。');
   return response.json();
 }
 
 test('締切前の3表を保持し、締切済み元帳と次期の実残高をつなぐ', async ({ page }) => {
+  const lessonId = 'g3-closing-and-carryforward';
   await page.setViewportSize({ width: 390, height: 844 });
-  await open(page, 'g3-closing-and-carryforward');
+  await openLesson(page, lessonId);
   await expect(page.getByTestId('pl-net-income')).toHaveText('7,800');
   const record = await closePeriod(page);
   expect(record.statements).toMatchObject({
@@ -27,6 +38,12 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
     cashFlow: { openingCash: '48000', operating: '20800', closingCash: '68800' },
   });
   expect(record.closingEntries).toHaveLength(2);
+  expect(record.closingAccount).toBe('retained');
+  expect(record.closingEntries[1].postings).toHaveLength(2);
+  expect(record.closingEntries[1].postings).toEqual(expect.arrayContaining([
+    { account: record.summaryAccount, unit: 'JPY', amount: '7800' },
+    { account: 'retained', unit: 'JPY', amount: '-7800' },
+  ]));
   expect(record.closed.rows).toEqual(expect.arrayContaining([
     expect.objectContaining({ account: 'fee', closing: '0' }),
     expect.objectContaining({ account: 'salaries', closing: '0' }),
@@ -41,13 +58,25 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
     .evaluateAll(tables => tables.map(table => table.scrollWidth - table.clientWidth));
   expect(overflow).toEqual([0, 0, 0, 0]);
   await expect(page.getByTestId('pl-net-income')).toHaveText('7,800');
+  await page.getByTestId('tab-bs').click();
+  await expect(page.getByTestId('bs-period-net-income')).toHaveText('7,800');
+  await expect(page.getByTestId('bs-total-equity')).toHaveText('63,800');
+  await page.getByTestId('tab-cs').click();
+  await expect(page.getByTestId('cs-operating')).toHaveText('20,800');
+  await expect(page.getByTestId('cs-closing-cash')).toHaveText('68,800');
   await expect(page.getByTestId('add-entry')).toBeDisabled();
 
-  const pendingDownload = page.waitForEvent('download');
-  await page.getByTestId('download-period').click();
-  const download = await pendingDownload;
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('download-period').click(),
+  ]);
   const downloaded = JSON.parse(await readFile(await download.path(), 'utf8'));
-  expect(downloaded).toMatchObject({ period: 1, input: { lessonId: 'g3-closing-and-carryforward', opening: expect.any(Array) }, result: record });
+  expect(downloaded).toMatchObject({
+    period: 1,
+    input: { lessonId, opening: expect.arrayContaining([{ account: 'retained', side: 'credit', amount: '6000' }]) },
+  });
+  expect(downloaded.input.entries).toHaveLength(4);
+  expect(downloaded.result).toEqual(record);
 
   await page.getByTestId('start-next-period').click();
   await expect(page.getByTestId('period-label')).toHaveText('第2期 · 入力中');
@@ -57,14 +86,9 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
   await page.getByTestId('tab-cs').click();
   await expect(page.getByTestId('cs-closing-cash')).toHaveText('68,800');
 
-  await page.getByTestId('add-entry').click();
-  const entry = page.getByTestId('entry-0');
-  await entry.getByTestId('account-0').selectOption('cash');
-  await entry.getByTestId('activity-0').selectOption('operating');
-  await entry.getByTestId('amount-0').fill('2000');
-  await entry.getByTestId('account-1').selectOption('fee');
-  await entry.getByTestId('amount-1').fill('2000');
-  await page.getByTestId('calculate').click();
+  const entry = await addJournalEntry(page, 0);
+  await fillJournalLines(entry, [['cash', 'debit', 2000, 'operating'], ['fee', 'credit', 2000]]);
+  await calculate(page, lessonId, 1);
   await expect(page.getByTestId('cs-closing-cash')).toHaveText('70,800');
   const next = await closePeriod(page);
   expect(next.nextOpening).toContainEqual({ account: 'retained', side: 'credit', amount: '15800' });
@@ -73,7 +97,8 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
 });
 
 test('貸倒引当金を戻し入れ、整理前後・締切後・翌期首まで計算する', async ({ page }) => {
-  await open(page, 'g3-bad-debt-allowance-reversal');
+  await openLesson(page, 'g3-bad-debt-allowance-reversal');
+  await expect(page.getByTestId('calculation-status')).toHaveText('3表を更新しました。');
   const percentage = page.getByTestId('allowance-rate');
   const calculate = page.getByTestId('calculate-allowance');
   await percentage.fill('101');
@@ -100,13 +125,13 @@ test('貸倒引当金を戻し入れ、整理前後・締切後・翌期首ま�
 
   const record = await closePeriod(page);
   const row = (phase: 'unadjusted' | 'adjusted' | 'closed') => record[phase].rows
-    .find((item: { account: string }) => item.account === 'allowance')?.closing;
+    .find(item => item.account === 'allowance')?.closing;
   expect([row('unadjusted'), row('adjusted'), row('closed')]).toEqual(['-4500', '-2000', '-2000']);
   expect(record.statements).toMatchObject({
     profitAndLoss: { netIncome: '2500' }, balanceSheet: { assets: { total: '118000' } },
     cashFlow: { operating: '20000', closingCash: '40000' },
   });
-  expect(record.closed.carryForward.some((posting: { account: string }) => posting.account === 'allowance-reversal')).toBe(false);
+  expect(record.closed.carryForward).not.toContainEqual(expect.objectContaining({ account: 'allowance-reversal' }));
   await page.getByTestId('start-next-period').click();
   await expect(page.locator('#opening-table').getByRole('row', { name: /貸倒引当金.*貸方.*2,000/ })).toBeVisible();
   await expect(page.getByTestId('pl-net-income')).toHaveText('0');

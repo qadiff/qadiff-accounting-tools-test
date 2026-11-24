@@ -8,11 +8,12 @@ async function saveRounding(page: Page, settings: typeof defaults) {
   await page.getByTestId('rounding-mode').selectOption(settings.mode);
   await page.getByTestId('rounding-scale').fill(String(settings.scale));
   await page.getByTestId('rounding-basis').selectOption(settings.basis);
-  const response = page.waitForResponse(response =>
-    new URL(response.url()).pathname === settingsPath && response.request().method() === 'PUT',
-  );
-  await page.getByTestId('save-rounding').click();
-  const saved = await response;
+  const [saved] = await Promise.all([
+    page.waitForResponse(response =>
+      new URL(response.url()).pathname === settingsPath && response.request().method() === 'PUT',
+    ),
+    page.getByTestId('save-rounding').click(),
+  ]);
   expect(saved.ok()).toBe(true);
   const updated: typeof defaults & { revision: number } = await saved.json();
   expect(updated).toMatchObject(settings);
@@ -24,8 +25,17 @@ async function calculateRate(page: Page, amounts: string[], percentage: string, 
   await page.getByTestId('rate-amounts').fill(amounts.join('\n'));
   await page.getByTestId('rate-percentage').fill(percentage);
   await page.getByTestId('calculate-rate').click();
-  await expect(page.getByTestId('rate-result')).toHaveText(expected);
   await expect(page.getByTestId('rate-detail')).toBeVisible();
+  await expect(page.getByTestId('rate-result')).toHaveText(expected);
+}
+
+async function checkRateAnswer(page: Page, answer: string, expected: string, correct: boolean) {
+  await page.getByTestId('rate-answer').fill(answer);
+  await page.getByTestId('check-rate-answer').click();
+  const feedback = page.getByTestId('rate-answer-result');
+  await expect(feedback).toBeVisible();
+  await expect(feedback).toHaveAttribute('data-correct', String(correct));
+  await expect(page.getByTestId('rate-expected')).toHaveText(expected);
 }
 
 test('既定の丸め設定で割合を計算し、誤答を訂正できる', async ({ page, request }) => {
@@ -42,9 +52,10 @@ test('既定の丸め設定で割合を計算し、誤答を訂正できる', as
   const detail = page.getByTestId('rate-detail');
   await detail.getByText('率と丸めの内訳').click();
   await expect(detail.getByText('261.60904', { exact: true })).toBeVisible();
-  const recordDownload = page.waitForEvent('download');
-  await page.getByTestId('download-rate').click();
-  const download = await recordDownload;
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('download-rate').click(),
+  ]);
   const record = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(record).toMatchObject({
     amounts: ['12320'], percentage: '2.12345',
@@ -58,19 +69,9 @@ test('既定の丸め設定で割合を計算し、誤答を訂正できる', as
   // −123.4565 × 0.1 = −12.34565. The tie rounds away from zero.
   await calculateRate(page, ['-123.4565'], '10', '-12.3457');
 
-  const exercise = page.getByTestId('rate-exercise');
-  const answer = page.getByTestId('rate-answer');
-  const check = page.getByTestId('check-rate-answer');
-  const feedback = page.getByTestId('rate-answer-result');
-  await exercise.selectOption('card-fee');
-  await answer.fill('261.6091');
-  await check.click();
-  await expect(feedback).toHaveAttribute('data-correct', 'false');
-  await expect(page.getByTestId('rate-expected')).toHaveText('261.6090');
-
-  await answer.fill('261.6090');
-  await check.click();
-  await expect(feedback).toHaveAttribute('data-correct', 'true');
+  await page.getByTestId('rate-exercise').selectOption('card-fee');
+  await checkRateAnswer(page, '261.6091', '261.6090', false);
+  await checkRateAnswer(page, '261.6090', '261.6090', true);
 });
 
 test('保存した丸め設定を別のブラウザーセッションと採点に反映する', async ({ page, browser, baseURL, request }) => {
@@ -88,38 +89,37 @@ test('保存した丸め設定を別のブラウザーセッションと採点�
     await rates.goto('/rates.html');
     await calculateRate(rates, ['123', '123'], '10', '24');
     await rates.getByTestId('rate-exercise').selectOption('two-lines');
-    await rates.getByTestId('rate-answer').fill('24');
-    await rates.getByTestId('check-rate-answer').click();
-    await expect(rates.getByTestId('rate-answer-result')).toHaveAttribute('data-correct', 'true');
+    await checkRateAnswer(rates, '24', '24', true);
 
     await saveRounding(page, { ...defaults, scale: 0 });
-    const stale = await rates.request.post('/api/rates/exercises/two-lines/check', {
-      data: { answer: '24', revision: lineRevision },
-    });
+    const [stale] = await Promise.all([
+      rates.waitForResponse(response =>
+        new URL(response.url()).pathname === '/api/rates/exercises/two-lines/check' && response.request().method() === 'POST',
+      ),
+      rates.getByTestId('check-rate-answer').click(),
+    ]);
+    expect(stale.request().postDataJSON()).toEqual({ answer: '24', revision: lineRevision });
     expect(stale.status()).toBe(409);
     expect(await stale.json()).toMatchObject({ code: 'SETTINGS_CHANGED' });
+    await expect(rates.getByText('丸め設定が変更されました。最新の設定で解き直してください。', { exact: true })).toBeVisible();
+    await expect(rates.getByTestId('rate-answer-result')).toBeHidden();
+    await expect(rates.getByTestId('rate-answer')).toHaveValue('');
+    await checkRateAnswer(rates, '25', '25', true);
     await rates.reload();
     await calculateRate(rates, ['123', '123'], '10', '25');
 
     // 124.9995 × 0.1 = 12.49995. Direct rounding gives 12. Rounding through 12.5000 would give 13.
     await calculateRate(rates, ['124.9995'], '10', '12');
     await rates.getByTestId('rate-exercise').selectOption('single-round');
-    await rates.getByTestId('rate-answer').fill('13');
-    await rates.getByTestId('check-rate-answer').click();
-    await expect(rates.getByTestId('rate-answer-result')).toHaveAttribute('data-correct', 'false');
-    await expect(rates.getByTestId('rate-expected')).toHaveText('12');
-    await rates.getByTestId('rate-answer').fill('12');
-    await rates.getByTestId('check-rate-answer').click();
-    await expect(rates.getByTestId('rate-answer-result')).toHaveAttribute('data-correct', 'true');
+    await checkRateAnswer(rates, '13', '12', false);
+    await checkRateAnswer(rates, '12', '12', true);
 
     // Ceiling moves the negative tie toward positive infinity.
     await saveRounding(page, { ...defaults, mode: 'ceiling' });
     await rates.reload();
     await calculateRate(rates, ['-123.4565'], '10', '-12.3456');
     await rates.getByTestId('rate-exercise').selectOption('negative-adjustment');
-    await rates.getByTestId('rate-answer').fill('-12.3456');
-    await rates.getByTestId('check-rate-answer').click();
-    await expect(rates.getByTestId('rate-answer-result')).toHaveAttribute('data-correct', 'true');
+    await checkRateAnswer(rates, '-12.3456', '-12.3456', true);
 
     const directedCases = [
       { mode: 'floor', positive: '12.3456', negative: '-12.3457' },
@@ -152,9 +152,16 @@ test('設定APIは範囲外の精度と未対応の丸め方法を拒否する',
   const unchanged = await request.put(settingsPath, { data: same });
   await expect(unchanged).toBeOK();
   expect(await unchanged.json()).toEqual(previous);
-  for (const setting of [{ scale: -1 }, { scale: 19 }, { mode: 'unknown' }, { basis: 'unknown' }]) {
-    const response = await request.put(settingsPath, { data: { ...defaults, ...setting } });
+  const invalidSettings = [
+    { update: { scale: -1 }, code: 'INVALID_ROUNDING_SETTINGS' },
+    { update: { scale: 19 }, code: 'INVALID_ROUNDING_SETTINGS' },
+    { update: { mode: 'unknown' }, code: 'INVALID_JSON' },
+    { update: { basis: 'unknown' }, code: 'INVALID_ROUNDING_SETTINGS' },
+  ];
+  for (const { update, code } of invalidSettings) {
+    const response = await request.put(settingsPath, { data: { ...same, ...update } });
     expect(response.status()).toBe(400);
+    expect(await response.json()).toMatchObject({ code });
   }
   const after = await request.get(settingsPath);
   await expect(after).toBeOK();
