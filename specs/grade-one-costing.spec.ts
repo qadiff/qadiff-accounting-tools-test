@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import type { WebReport } from '../support/reference.js';
+import {
+  addJournalEntry, calculate, closingBalances, fillJournalLines, openLesson, signedLine, startFromBlank,
+} from '../support/journal.js';
 
 test('1級の非度外視法を資料から仕訳し、正常仕損と異常仕損の負担先を確認する', async ({ page }) => {
   const lessonId = 'g1i-process-normal-abnormal-loss';
-  await page.goto('/?lesson=' + lessonId);
-  await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-lesson-id', lessonId);
-  await page.getByTestId('start-from-blank').click();
-  await expect(page.locator('#entries .entry')).toHaveCount(0);
+  await openLesson(page, lessonId);
+  await startFromBlank(page);
 
   async function readNumbers(title: string, item: string) {
     const table = page.getByRole('table', { name: title, exact: true });
@@ -45,33 +45,19 @@ test('1級の非度外視法を資料から仕訳し、正常仕損と異常仕�
     { memo: '良品完成', postings: { finished: completedCost, wip: -completedCost } },
   ];
   for (const [index, draft] of drafts.entries()) {
-    await page.getByTestId('add-entry').click();
-    const entry = page.getByTestId('entry-' + index);
+    const entry = await addJournalEntry(page, index);
     await entry.getByRole('textbox', { name: /摘要/ }).fill(draft.memo);
     if (draft.adjustment) await entry.getByTestId('adjusting-entry').check();
-    const postings = Object.entries(draft.postings);
-    if (postings.length > 2) await entry.getByTestId('add-line').click();
-    for (const [index, [account, amount]] of postings.entries()) {
-      await entry.getByTestId('account-' + index).selectOption(account);
-      await entry.getByTestId('side-' + index).selectOption(amount > 0 ? 'debit' : 'credit');
-      await entry.getByTestId('amount-' + index).fill(String(Math.abs(amount)));
-    }
+    await fillJournalLines(entry, Object.entries(draft.postings).map(([account, amount]) => signedLine(account, amount)));
   }
 
-  const calculation = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/calculate' &&
-    response.request().postDataJSON().lessonId === lessonId,
-  );
-  await page.getByTestId('calculate').click();
-  const response = await calculation;
-  expect(response.status()).toBe(200);
-  const report: WebReport = await response.json();
+  const report = await calculate(page, lessonId);
   expect(report.matchesExample).toBe(true);
   expect(report.profitAndLoss.netIncome).toBe('-3300');
   expect(report.balanceSheet.assets.total).toBe('142300');
   expect(report.balanceSheet.liabilities.total).toBe('145600');
   expect(report.cashFlow.closingCash).toBe('0');
-  expect(Object.fromEntries(report.ledger.rows.map(row => [row.account, row.closing]))).toMatchObject({
+  expect(closingBalances(report)).toMatchObject({
     wip: '24000', finished: '117600', scrap: '700', abnormal: '3300',
   });
   await expect(page.getByTestId('pl-net-income')).toHaveText('-3,300');

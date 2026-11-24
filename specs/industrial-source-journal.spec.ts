@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import type { WebReport } from '../support/reference.js';
+import {
+  addJournalEntry, calculate, checkExample, closingBalances, fillJournalLines, openLesson, signedLine, startFromBlank,
+} from '../support/journal.js';
 
 interface Golden {
   netIncome: string;
@@ -31,40 +33,25 @@ async function numbers(table: Locator, rowName: string): Promise<number[]> {
 }
 
 async function openBlank(page: Page, id: string) {
-  await page.goto('/?lesson=' + id);
-  await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-lesson-id', id);
-  await page.getByTestId('start-from-blank').click();
-  await expect(page.locator('#entries .entry')).toHaveCount(0);
+  await openLesson(page, id);
+  await startFromBlank(page);
   await expect(page.getByTestId('example-result')).toBeEmpty();
 }
 
 async function enterDrafts(page: Page, drafts: Draft[]) {
   for (const [draftIndex, [memo, amounts, isAdjustment]] of drafts.entries()) {
-    await page.getByTestId('add-entry').click();
-    const entry = page.getByTestId('entry-' + draftIndex);
+    const entry = await addJournalEntry(page, draftIndex);
     await entry.getByRole('textbox', { name: /摘要/ }).fill(memo);
     if (isAdjustment) await entry.getByTestId('adjusting-entry').check();
-    const lines = Object.entries(amounts);
-    for (let row = 2; row < lines.length; row++) await entry.getByTestId('add-line').click();
-    for (const [index, [account, amount]] of lines.entries()) {
-      await entry.getByTestId('account-' + index).selectOption(account);
-      await entry.getByTestId('side-' + index).selectOption(amount > 0 ? 'debit' : 'credit');
-      await entry.getByTestId('amount-' + index).fill(String(Math.abs(amount)));
-      if (account === 'cash') await entry.getByTestId('activity-' + index).selectOption('operating');
-    }
+    const lines = Object.entries(amounts).map(([account, amount]) =>
+      signedLine(account, amount, account === 'cash' ? 'operating' : undefined));
+    await fillJournalLines(entry, lines);
     await expect(entry.locator('.entry-balance')).toHaveAttribute('data-state', 'balanced');
   }
 }
 
 async function checkDraft(page: Page, id: string) {
-  const responsePromise = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST',
-  );
-  await page.getByTestId('calculate').click();
-  const response = await responsePromise;
-  expect(response.status()).toBe(200);
-  expect(response.request().postDataJSON()).toMatchObject({ lessonId: id });
-  const report: WebReport = await response.json();
+  const report = await calculate(page, id);
   const expected = expectations[id];
   expect(report.profitAndLoss.netIncome).toBe(expected.netIncome);
   expect(report.balanceSheet.assets.total).toBe(expected.assets);
@@ -74,7 +61,7 @@ async function checkDraft(page: Page, id: string) {
   expect(report.cashFlow.investing).toBe('0');
   expect(report.cashFlow.financing).toBe('0');
   expect(report.matchesExample).toBe(true);
-  expect(Object.fromEntries(report.ledger.rows.map(row => [row.account, row.closing]))).toMatchObject(expected.balances);
+  expect(closingBalances(report)).toMatchObject(expected.balances);
   await expect(page.getByTestId('pl-net-income')).toHaveText(format(expected.netIncome));
   await page.getByTestId('tab-bs').click();
   await expect(page.getByTestId('bs-assets')).toHaveText(format(expected.assets));
@@ -82,8 +69,7 @@ async function checkDraft(page: Page, id: string) {
   await page.getByTestId('tab-cs').click();
   await expect(page.getByTestId('cs-operating')).toHaveText(format(expected.operating));
   await expect(page.getByTestId('cs-closing-cash')).toHaveText(format(expected.cash));
-  await page.getByTestId('check-example').click();
-  await expect(page.getByTestId('example-result')).toHaveAttribute('data-match', 'true');
+  await checkExample(page);
   return report;
 }
 

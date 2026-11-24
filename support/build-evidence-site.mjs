@@ -13,7 +13,7 @@ const repositories = {
 };
 const coreBinary = join(repositories.core, '.lake/build/bin',
   process.platform === 'win32' ? 'accounting-core.exe' : 'accounting-core');
-const siteFiles = ['index.html', 'app.js', 'styles.css'];
+const siteFiles = ['index.html', 'app.js', 'dom.js', 'lesson-view.js', 'styles.css'];
 
 function requireEvidence(condition, message) {
   if (!condition) throw new Error(message);
@@ -29,13 +29,13 @@ function httpUrl(value, label) {
   return url.href;
 }
 
-function repositoryRevisions() {
+function repositorySnapshot() {
   return Object.fromEntries(Object.entries(repositories).map(([name, cwd]) => {
-    const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
-    const sha = git('rev-parse', '--verify', 'HEAD');
+    const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
+    const sha = git('rev-parse', '--verify', 'HEAD').trim();
     requireEvidence(/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(sha), `Invalid Git revision for ${name}.`);
-    const dirty = git('status', '--porcelain=v1', '--untracked-files=normal') !== '';
-    return [name, { sha, dirty }];
+    const status = git('status', '--porcelain=v1', '-z', '--untracked-files=all');
+    return [name, { sha, status }];
   }));
 }
 
@@ -138,9 +138,10 @@ function collectEvidence(report) {
 }
 
 function unique(values, label) {
-  requireEvidence(Array.isArray(values) && values.every(isText) && new Set(values).size === values.length,
-    `Invalid or duplicate IDs in ${label}.`);
-  return new Set(values);
+  requireEvidence(Array.isArray(values) && values.every(isText), `Invalid IDs in ${label}.`);
+  const ids = new Set(values);
+  requireEvidence(ids.size === values.length, `Duplicate IDs in ${label}.`);
+  return ids;
 }
 
 function validateCurriculum(curriculum, lessons) {
@@ -179,7 +180,8 @@ function lessonSummary(payload, testRecord, linkedTopics) {
     Array.isArray(lesson.accounts) && Array.isArray(lesson.opening) && Array.isArray(lesson.entries) &&
     isText(lesson.source?.label) && Array.isArray(questions), `Incomplete lesson evidence for ${id}.`);
   httpUrl(lesson.source.url, `Source for ${id}`);
-  requireEvidence(unique(topicIds, `lesson ${id}`).size === linkedTopics.length && linkedTopics.every(topic => topicIds.includes(topic)),
+  const declaredTopics = unique(topicIds, `lesson ${id}`);
+  requireEvidence(declaredTopics.size === linkedTopics.length && linkedTopics.every(topic => declaredTopics.has(topic)),
     `Lesson ${id} and curriculum topics disagree.`);
   requireEvidence(isRecord(answers) && unique(questions.map(question => question.id), `questions for ${id}`).size === Object.keys(answers).length &&
     questions.every(question => isText(question.prompt) && Object.hasOwn(answers, question.id) && typeof answers[question.id] === 'string'),
@@ -194,6 +196,14 @@ async function writeJson(file, value) {
   await writeFile(file, JSON.stringify(value, null, 2) + '\n');
 }
 
+async function removeTemporarySite(directory) {
+  try {
+    await rm(directory, { recursive: true, force: true });
+  } catch (error) {
+    console.warn(`Could not remove ${directory}: ${error.message}`);
+  }
+}
+
 async function publishSite(staged, backup) {
   const published = join(testDirectory, 'dist');
   let hasPrevious = false;
@@ -205,10 +215,18 @@ async function publishSite(staged, backup) {
   }
   try {
     await rename(staged, published);
-  } catch (error) {
-    if (hasPrevious) await rename(backup, published);
-    throw error;
+  } catch (publishError) {
+    if (hasPrevious) {
+      try {
+        await rename(backup, published);
+      } catch (restoreError) {
+        throw new Error(`Could not install the evidence site (${publishError.message}) or restore dist/ ` +
+          `(${restoreError.message}). The previous site is at ${backup}.`);
+      }
+    }
+    throw publishError;
   }
+  if (hasPrevious) await removeTemporarySite(backup);
 }
 
 async function buildSite() {
@@ -217,7 +235,9 @@ async function buildSite() {
   requireEvidence(isText(leanToolchain), 'Missing Lean toolchain pin.');
   const siteSource = join(testDirectory, 'site');
   await Promise.all(siteFiles.map(name => access(join(siteSource, name))));
-  const revisions = repositoryRevisions();
+  const snapshot = repositorySnapshot();
+  const revisions = Object.fromEntries(Object.entries(snapshot).map(([name, { sha, status }]) =>
+    [name, { sha, dirty: status !== '' }]));
 
   const staging = await mkdtemp(join(testDirectory, '.site-build-'));
   try {
@@ -243,8 +263,6 @@ async function buildSite() {
       },
     });
 
-    requireEvidence(await hashCoreBinary() === coreBinarySha256, 'The Core executable changed during verification.');
-    requireEvidence(isDeepStrictEqual(revisions, repositoryRevisions()), 'Git revision or dirty status changed during verification.');
     const report = JSON.parse(await readFile(jsonReport, 'utf8'));
     const { tests, lessons, curriculum } = collectEvidence(report);
     const { edition, sourceUrl, officialPositions, topics, lessonIds } = curriculum;
@@ -270,10 +288,13 @@ async function buildSite() {
     await rename(htmlReport, join(site, 'report'));
     for (const [id, { payload }] of lessons) await writeJson(join(lessonDirectory, `${id}.json`), payload);
     await writeJson(join(site, 'data/index.json'), index);
-    await publishSite(site, join(staging, 'previous-dist'));
+
+    requireEvidence(await hashCoreBinary() === coreBinarySha256, 'The Core executable changed during verification.');
+    requireEvidence(isDeepStrictEqual(snapshot, repositorySnapshot()), 'Git revision or working-tree status changed during verification.');
+    await publishSite(site, `${staging}-previous-dist`);
     console.log(`Built dist/ from ${tests.length} passing tests and ${lessons.size} verified lessons.`);
   } finally {
-    await rm(staging, { recursive: true, force: true });
+    await removeTemporarySite(staging);
   }
 }
 

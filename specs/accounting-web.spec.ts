@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { attachEvidence } from '../support/evidence.js';
-import { reference, sortedReport, type Lesson } from '../support/reference.js';
+import { reference, sortedReport } from '../support/reference.js';
+import { readLessonCatalog, waitForExampleCalculation } from '../support/worksheet.js';
 
 interface Statements {
   netIncome: number;
@@ -119,20 +120,16 @@ async function expectRejectedDraft(page: Page, code: string, entryId: string) {
 }
 
 for (const lesson of lessons) {
-  test(`${lesson.title}の3表と出典を表示する`, async ({ page, request }, testInfo) => {
-    const calculation = page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/api/calculate' &&
-      response.request().method() === 'POST' && response.request().postDataJSON().lessonId === lesson.id,
-    );
-    await page.goto('/');
-    await page.getByTestId(`lesson-${lesson.id}`).click();
+  test(`${lesson.title}の3表と出典を表示する`, async ({ page }, testInfo) => {
+    const [catalog, report] = await Promise.all([
+      readLessonCatalog(page),
+      waitForExampleCalculation(page, lesson.id),
+      page.goto('/').then(() => page.getByTestId(`lesson-${lesson.id}`).click()),
+    ]);
     await expect(page.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
     await expectStatements(page, lesson);
 
-    const response = await request.get('/api/lessons');
-    await expect(response).toBeOK();
-    const registeredLessons: Lesson[] = await response.json();
-    const selected = registeredLessons.find(({ id }) => id === lesson.id);
+    const selected = catalog.get(lesson.id);
     if (!selected) throw new Error(`Missing lesson ${lesson.id}`);
     const sourceUrl = new URL(selected.source.url);
     expect(sourceUrl.protocol).toBe('https:');
@@ -141,7 +138,6 @@ for (const lesson of lessons) {
     const sourceLink = page.getByTestId('source-link');
     await expect(sourceLink).toHaveAccessibleName(selected.source.label);
     await expect(sourceLink).toHaveAttribute('href', selected.source.url);
-    const report = await calculation;
     expect(report.status()).toBe(200);
     const actual = sortedReport(await report.json());
     const expected = reference(selected);

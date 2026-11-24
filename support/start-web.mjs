@@ -24,47 +24,53 @@ async function run(command, args, options) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: 'inherit', ...options });
     activeChild = child;
-    child.once('error', reject);
+    let childError;
+    child.on('error', error => { childError ??= error; });
     child.once('close', (code, signal) => {
       activeChild = undefined;
-      if (shutdownSignal || code === 0) {
+      if (shutdownSignal || (!childError && code === 0)) {
         resolve();
       } else {
-        reject(new Error(`${command} exited with ${signal ?? code}`));
+        reject(childError ?? new Error(`${command} exited with ${signal ?? code}`));
       }
     });
   });
 }
 
-process.on('SIGINT', stop);
-process.on('SIGTERM', stop);
-const sandbox = await mkdtemp(resolve(tmpdir(), 'accounting-web-e2e-'));
-try {
-  if (!configuredCore) {
-    try {
-      accessSync(coreBinary, constants.X_OK);
-    } catch {
-      await run('lake', ['build', 'accounting-core'], { cwd: coreDirectory });
+async function startServer() {
+  const sandbox = await mkdtemp(resolve(tmpdir(), 'accounting-web-e2e-'));
+  try {
+    if (!configuredCore) {
+      try {
+        accessSync(coreBinary, constants.X_OK);
+      } catch {
+        await run('lake', ['build', 'accounting-core'], { cwd: coreDirectory });
+      }
     }
-  }
-  if (!shutdownSignal) accessSync(coreBinary, constants.X_OK);
+    if (shutdownSignal) return;
+    accessSync(coreBinary, constants.X_OK);
 
-  const outputDirectory = resolve(sandbox, 'app');
-  await run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory], { cwd: toolsDirectory });
-  await run(
-    'dotnet',
-    [resolve(outputDirectory, 'AccountingWeb.dll'), '--urls', process.env.ACCOUNTING_E2E_URL],
-    {
+    const options = {
       cwd: toolsDirectory,
       env: {
         ...process.env,
         ACCOUNTING_CORE_BIN: coreBinary,
         ACCOUNTING_SETTINGS_PATH: resolve(sandbox, 'rounding-settings.json'),
       },
-    },
-  );
+    };
+    const outputDirectory = resolve(sandbox, 'app');
+    await run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory], { cwd: toolsDirectory });
+    await run('dotnet', [resolve(outputDirectory, 'AccountingWeb.dll'), '--urls', process.env.ACCOUNTING_E2E_URL], options);
+  } finally {
+    await rm(sandbox, { recursive: true, force: true });
+  }
+}
+
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+try {
+  await startServer();
 } finally {
-  await rm(sandbox, { recursive: true, force: true });
   process.off('SIGINT', stop);
   process.off('SIGTERM', stop);
 }

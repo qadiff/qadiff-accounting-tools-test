@@ -1,26 +1,23 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
-import type { Activity, WebReport } from '../support/reference.js';
-
-interface Line {
-  account: string;
-  amount: number;
-  side: 'debit' | 'credit';
-  activity?: Activity;
-}
+import { expect, test } from '@playwright/test';
+import {
+  addJournalEntry, calculate, checkExample, closingBalances, fillJournalLines, openLesson, startFromBlank,
+  type JournalLine,
+} from '../support/journal.js';
+import type { Activity } from '../support/reference.js';
 
 interface Case {
   id: string;
   source: { table: string; row: RegExp };
-  entries: Line[][];
+  entries: JournalLine[][];
   beforeElimination?: number;
   workpaper?: { adjusting: number[]; account: string; amounts: string[] };
 }
 
-const debit = (account: string, amount: number, activity?: Activity): Line =>
-  ({ account, amount, side: 'debit', activity });
-const credit = (account: string, amount: number, activity?: Activity): Line =>
-  ({ account, amount, side: 'credit', activity });
+const debit = (account: string, amount: number, activity?: Activity): JournalLine =>
+  [account, 'debit', amount, activity];
+const credit = (account: string, amount: number, activity?: Activity): JournalLine =>
+  [account, 'credit', amount, activity];
 
 const exercises: Case[] = [
   {
@@ -153,60 +150,36 @@ const expected: Record<string, { netIncome: string; assets: string; cash: string
   JSON.parse(readFileSync(new URL('../fixtures/grade-2-commercial.json', import.meta.url), 'utf8'));
 const yen = new Intl.NumberFormat('ja-JP');
 
-async function addEntry(page: Page, index: number, lines: Line[]) {
-  await page.getByTestId('add-entry').click();
-  const entry = page.getByTestId('entry-' + index);
-  await expect(entry.getByTestId('amount-0')).toHaveValue('');
-  for (const [lineIndex, line] of lines.entries()) {
-    if (lineIndex > 1) await entry.getByTestId('add-line').click();
-    await entry.getByTestId('account-' + lineIndex).selectOption(line.account);
-    await entry.getByTestId('side-' + lineIndex).selectOption(line.side);
-    await entry.getByTestId('amount-' + lineIndex).fill(String(line.amount));
-    if (line.activity) await entry.getByTestId('activity-' + lineIndex).selectOption(line.activity);
-  }
-}
-
-async function calculate(page: Page): Promise<WebReport> {
-  const result = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST',
-  );
-  await page.getByTestId('calculate').click();
-  const response = await result;
-  expect(response.status()).toBe(200);
-  return response.json();
-}
-
 test.describe.configure({ mode: 'parallel' });
 
 for (const exercise of exercises) {
   test(exercise.id + 'を資料から白紙で解く', async ({ page }) => {
-    await page.goto('/?lesson=' + exercise.id);
-    await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-lesson-id', exercise.id);
+    await openLesson(page, exercise.id);
     const source = page.getByRole('table', { name: exercise.source.table, exact: true });
     await expect(source.getByRole('row', { name: exercise.source.row })).toBeVisible();
-    await page.getByTestId('start-from-blank').click();
-    await expect(page.locator('#entries .entry')).toHaveCount(0);
+    await startFromBlank(page);
     await expect(source).toBeVisible();
 
     for (const [index, lines] of exercise.entries.entries()) {
       if (index === exercise.beforeElimination) {
-        const combined = await calculate(page);
+        const combined = await calculate(page, exercise.id);
         expect(combined.matchesExample).toBe(false);
         expect(combined.profitAndLoss.netIncome).toBe('68000');
         expect(combined.balanceSheet.assets.lines).toContainEqual({ account: 'land', amount: '67000' });
         expect(combined.balanceSheet.liabilities.total).toBe('127000');
       }
-      await addEntry(page, index, lines);
+      const entry = await addJournalEntry(page, index);
+      await expect(entry.getByTestId('amount-0')).toHaveValue('');
+      await fillJournalLines(entry, lines);
       if (exercise.workpaper?.adjusting.includes(index)) {
-        await page.getByTestId('entry-' + index).getByTestId('adjusting-entry').check();
+        await entry.getByTestId('adjusting-entry').check();
       }
     }
-    const actual = await calculate(page);
+    const actual = await calculate(page, exercise.id);
     const example = expected[exercise.id];
     expect(actual.matchesExample).toBe(true);
-    expect(Object.fromEntries(actual.ledger.rows.map(row => [row.account, row.closing]))).toMatchObject(example.balances);
-    await page.getByTestId('check-example').click();
-    await expect(page.getByTestId('example-result')).toHaveAttribute('data-match', 'true');
+    expect(closingBalances(actual)).toMatchObject(example.balances);
+    await checkExample(page);
     await expect(page.getByTestId('pl-net-income')).toHaveText(yen.format(BigInt(example.netIncome)));
     await page.getByTestId('tab-bs').click();
     await expect(page.getByTestId('bs-assets')).toHaveText(yen.format(BigInt(example.assets)));

@@ -176,24 +176,28 @@ test('rejects future sources, oversold stock, overapplied settlements, and exhau
   const extra = { id: 'check', date, item: 'A' };
   const stock = { register: 'inventory', method: 'fifo', unit: 'JPY', scale: 0 };
   const checks = [
-    { data: { ...stock, asOf: '2026-04-01', events: [{ ...main, quantity: '1', amount: '100' }] }, eventId: 'opening' },
-    { data: { ...stock, events: [{ ...main, quantity: '1', amount: '100' }, { ...extra, kind: 'issue', quantity: '2' }] }, eventId: 'check' },
-    { data: { ...stock, events: [{ ...main, quantity: '1', amount: '100' }, { ...extra, kind: 'issue', quantity: '1', amount: '90' }] }, eventId: 'check' },
+    { name: 'event after the reporting date', data: { ...stock, asOf: '2026-04-01', events: [{ ...main, quantity: '1', amount: '100' }] }, eventId: 'opening' },
+    { name: 'issue exceeds stock', data: { ...stock, events: [{ ...main, quantity: '1', amount: '100' }, { ...extra, kind: 'issue', quantity: '2' }] }, eventId: 'check' },
+    { name: 'issue includes a caller-specified cost', data: { ...stock, events: [{ ...main, quantity: '1', amount: '100' }, { ...extra, kind: 'issue', quantity: '1', amount: '90' }] }, eventId: 'check' },
     {
+      name: 'payment exceeds the receivable',
       data: { unit: 'JPY', scale: 0, register: 'receivables', events: [
         { ...main, party: 'A', amount: '100' }, { ...extra, kind: 'payment', party: 'A', amount: '101' },
       ] }, eventId: 'check',
     },
     {
+      name: 'depreciation exceeds the asset life',
       data: { unit: 'JPY', scale: 0, register: 'assets', events: [
         { ...main, amount: '100', residual: '0', life: 1, accumulated: '100', periods: 1 },
         { ...extra, kind: 'depreciate', periods: 1 },
       ] }, eventId: 'check',
     },
   ];
-  for (const { data, eventId } of checks) {
-    const response = await request.post(api, { data });
-    expect(response.status()).toBe(400);
-    expect(await response.json()).toMatchObject({ code: 'INVALID_REGISTER', eventId });
+  for (const { name, data, eventId } of checks) {
+    await test.step(name, async () => {
+      const response = await request.post(api, { data });
+      expect(response.status()).toBe(400);
+      expect(await response.json()).toMatchObject({ code: 'INVALID_REGISTER', eventId });
+    });
   }
 });

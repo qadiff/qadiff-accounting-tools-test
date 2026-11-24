@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { attachEvidence, type CoverageTopic } from '../support/evidence.js';
 import { reference, sortedReport, type Lesson, type WebReport } from '../support/reference.js';
+import { readLessonCatalog, waitForExampleCalculation } from '../support/worksheet.js';
 
 interface ExpectedLesson {
   netIncome: string;
@@ -48,12 +49,10 @@ async function getJson<T>(request: APIRequestContext, url: string): Promise<T> {
 }
 
 async function openExample(page: Page, lessonId: string): Promise<WebReport> {
-  const calculation = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/calculate' &&
-    response.request().method() === 'POST' && response.request().postDataJSON().lessonId === lessonId,
-  );
-  await page.goto('/?lesson=' + encodeURIComponent(lessonId));
-  const response = await calculation;
+  const [response] = await Promise.all([
+    waitForExampleCalculation(page, lessonId),
+    page.goto('/?lesson=' + encodeURIComponent(lessonId)),
+  ]);
   expect(response.status()).toBe(200);
   await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-lesson-id', lessonId);
   await expect(page.getByTestId('calculation-status')).toHaveText('3表を更新しました。');
@@ -170,12 +169,12 @@ test('2026年度の出題論点・教材・独立期待値が相互に対応す�
 });
 
 for (const [id, expected] of expectedLessons) {
-  test(id + 'の仕訳、帳簿、3表、確認問題を照合する', async ({ page, request }, testInfo) => {
-    const [report, catalog] = await Promise.all([
+  test(id + 'の仕訳、帳簿、3表、確認問題を照合する', async ({ page }, testInfo) => {
+    const [catalog, report] = await Promise.all([
+      readLessonCatalog(page),
       openExample(page, id),
-      getJson<Lesson[]>(request, '/api/lessons'),
     ]);
-    const lesson = catalog.find(item => item.id === id);
+    const lesson = catalog.get(id);
     if (!lesson) throw new Error('Missing lesson ' + id);
     expectGolden(report, expected);
     const actual = sortedReport(report);
