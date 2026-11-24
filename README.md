@@ -6,7 +6,7 @@ Playwright と Chromium で、2026年度の日商簿記3級・2級と、1級の�
 
 演習を検索して、資料・仕訳・試算表と、PL・BS・CSの実測値と期待値を確認できます。各設問の期待値、Coreの再検証結果、Playwrightの全実行結果も載せています。
 
-以下の実行環境を用意し、Coreの `lean-toolchain` に対応する `lake` と Python 3 を PATH に入れます。
+以下の実行環境を用意し、Coreの `lean-toolchain` に対応する `lake` と Python 3 を PATH に入れます。`lake` はelanの既定の場所 `~/.elan/bin` にあれば PATH になくても使います。別の場所は `LAKE` で指定します。
 
 ```sh
 npm ci
