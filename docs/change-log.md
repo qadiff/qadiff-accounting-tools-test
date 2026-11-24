@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 2026-11-25 Coreの失敗経路の検証
+
+- `support/fake-core.mjs` を追加し、2台目の Web（次のポート、Core の制限時間2秒）に対する新しいプロジェクト `chromium-core-failures` と `specs/core-failures.spec.ts` を追加する。タイムアウト、異常終了、JSONでない応答は503 `CORE_UNAVAILABLE`、30件の同時実行は503 `CORE_BUSY` と `CORE_UNAVAILABLE` のみで500なし。失敗後の画面のエラー表示と次の計算での回復も確認する。
+- 入力が原因のCoreの拒否（`LIMIT_RESULT`）が422 `CORE_REJECTED` になることを `specs/accounting-web.spec.ts` で確認する。
+- `support/start-web.mjs` はビルドをロックして、2台の同時起動で `obj` を競合させない。
+
 ## 2026-11-24 回帰テストの追加
 
 - レポートの読み取りと検証を生成手順から分け、不正な添付や金額の不一致を単体テストで拒否する。変更済みファイルへの再編集の検出も単体テストに含める。

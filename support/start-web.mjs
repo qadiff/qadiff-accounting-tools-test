@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { accessSync, constants, existsSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, stat } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 
@@ -40,6 +40,28 @@ async function run(command, args, options) {
   });
 }
 
+// Two web servers can start together; their builds share the project's obj directory, so one builds at a time.
+async function withBuildLock(action) {
+  const lock = resolve(tmpdir(), 'accounting-web-e2e-build.lock');
+  for (;;) {
+    try {
+      await mkdir(lock);
+      break;
+    } catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+      const age = await stat(lock).then(info => Date.now() - info.mtimeMs, () => 0);
+      if (age > 10 * 60_000) await rm(lock, { recursive: true, force: true });
+      else await new Promise(resolve => setTimeout(resolve, 250));
+      if (shutdownSignal) return;
+    }
+  }
+  try {
+    await action();
+  } finally {
+    await rm(lock, { recursive: true, force: true });
+  }
+}
+
 async function startServer() {
   const sandbox = await mkdtemp(resolve(tmpdir(), 'accounting-web-e2e-'));
   try {
@@ -62,7 +84,7 @@ async function startServer() {
       },
     };
     const outputDirectory = resolve(sandbox, 'app');
-    await run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory], { cwd: toolsDirectory });
+    await withBuildLock(() => run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory], { cwd: toolsDirectory }));
     await run('dotnet', [resolve(outputDirectory, 'AccountingWeb.dll'), '--urls', process.env.ACCOUNTING_E2E_URL], options);
   } finally {
     await rm(sandbox, { recursive: true, force: true });
