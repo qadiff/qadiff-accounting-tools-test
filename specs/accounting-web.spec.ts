@@ -121,12 +121,21 @@ async function expectRejectedDraft(page: Page, code: string, entryId: string) {
 
 for (const lesson of lessons) {
   test(`${lesson.title}の3表と出典を表示する`, async ({ page }, testInfo) => {
-    const [catalog, report] = await Promise.all([
+    const initial = lesson.id === lessons[0].id ? lessons[1] : lessons[0];
+    const [catalog] = await Promise.all([
       readLessonCatalog(page),
-      waitForExampleCalculation(page, lesson.id),
-      page.goto('/').then(() => page.getByTestId(`lesson-${lesson.id}`).click()),
+      page.goto(`/?lesson=${initial.id}`),
     ]);
-    await expect(page.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
+    const title = page.getByTestId('lesson-title');
+    await expect(title).toHaveAttribute('data-lesson-id', initial.id);
+
+    const [report] = await Promise.all([
+      waitForExampleCalculation(page, lesson.id),
+      page.getByTestId(`lesson-${lesson.id}`).click(),
+    ]);
+    await expect(title).toBeVisible();
+    await expect(title).toHaveText(lesson.title);
+    await expect(title).toHaveAttribute('data-lesson-id', lesson.id);
     await expectStatements(page, lesson);
 
     const selected = catalog.get(lesson.id);

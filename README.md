@@ -15,7 +15,7 @@ npm run site:build
 npm run site:serve
 ```
 
-[http://127.0.0.1:4173](http://127.0.0.1:4173) で開きます。`dist/` に生成されたサイトは静的HTTPサーバーで配信できます。ビルドは隣接するCoreをコンパイルしてLeanの実行テストと公理の検査を行い、同じ実行ファイルで全Playwrightテストを行います。通過したテストの計算結果、実行日時、3リポジトリのコミットとCore実行ファイルのSHA-256を記録します。
+[http://127.0.0.1:4173](http://127.0.0.1:4173) で開きます。`dist/` に生成されたサイトは静的HTTPサーバーで配信できます。生成処理の単体テストに続き、隣接するCoreをコンパイルしてLeanの実行テストと公理の検査を行います。Playwrightで同じCore実行ファイルを使い、通過したテストの計算結果、実行日時、3リポジトリのコミットとCore実行ファイルのSHA-256を記録します。
 
 「この演習を試す」から実際の教材を操作するには [Accounting Web](../qadiff-accounting-tools/README.md#run-the-bookkeeping-web-app) も起動します。既定のリンク先は `http://localhost:5080/` です。別のURLを使う場合は `ACCOUNTING_WORKSHEET_URL` に末尾が `/` のURLを指定して、サイトを生成します。試算表と3表を計算する際、Accounting WebはC# SDKの `AccountingCoreClient` を使い、SDKがLeanでビルドした `accounting-core` をJSON入出力で呼び出します。
 
@@ -29,6 +29,7 @@ Node.js 24 以降、Accounting Tools の `global.json` が指定する .NET 10 S
 npm ci
 npx playwright install chromium
 npm run typecheck
+npm run test:unit
 npm test
 ```
 
@@ -45,6 +46,8 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 画面を表示するには `npm run test:headed`、HTML レポートを開くには `npm run report` を実行します。失敗時のスクリーンショットとトレースは `test-results/` に保存されます。
 
 丸め設定と割合計算だけを確認するには `npm test -- --project=chromium-rounding` を実行します。このプロジェクトは Web 内で共有する設定の変更が重ならないよう、1 ワーカーで実行します。
+
+生成処理の単体テストは、Playwrightレポートの欠落や不一致と、変更済みファイルへの再編集を検出できることを確認します。検証サイトのブラウザーテストは、サイトのソースと小さな固定データを使い、演習の切替、取得失敗時の再試行、閲覧履歴を確認します。
 
 ## 検証範囲
 

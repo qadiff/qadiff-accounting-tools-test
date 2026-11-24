@@ -235,19 +235,17 @@ test('論点検索から例題に進み、誤答から途中式を確認でき�
   await expect(page.locator('#cvp-sales')).toHaveText('480,000 円');
   await expect(page.locator('#cvp-cost')).toHaveText('384,000 円');
   await expect(page.locator('#cvp-profit')).toHaveText('96,000 円');
-  const answers = expectedLessons.get(lessonId)?.answers;
-  if (!answers) throw new Error('Missing exercise answers');
-  const first = page.locator('#questions input').first();
-  const fieldId = await first.getAttribute('id');
-  const id = fieldId?.replace('question-', '');
-  if (!id || !answers[id]) throw new Error('Expected a numeric question');
-  await first.fill(String(BigInt(answers[id]) + 1n));
+  const intersection = page.getByTestId('question-intersection');
+  await intersection.fill('201');
   await page.getByTestId('check-answers').click();
-  const feedback = page.getByTestId('answer-' + id);
+  const feedback = page.getByTestId('answer-intersection');
+  await expect(feedback).toBeVisible();
   await expect(feedback).toHaveAttribute('data-correct', 'false');
-  await expect(feedback).toContainText('正答 ' + format(answers[id]));
-  await first.fill(answers[id]);
+  await expect(feedback).toContainText('正答 200個');
+  await expect(feedback).toContainText('1個当たり限界利益は480円です。固定費96,000円を回収するには200個が必要');
+  await intersection.fill('200');
   await page.getByTestId('check-answers').click();
+  await expect(feedback).toBeVisible();
   await expect(feedback).toHaveAttribute('data-correct', 'true');
   await page.getByRole('link', { name: '出題範囲から探す' }).click();
   await expect(page.getByRole('heading', { name: '出題範囲と例題' })).toBeVisible();
@@ -273,11 +271,20 @@ test('決算整理を変更すると8桁精算表とPLの利益が連動する',
   await expect(result('通信費')).toHaveText(['6,000', '0', '0', '1,400', '4,600', '0', '0', '0']);
   await expect(result('当期純利益')).toHaveText(['0', '0', '0', '0', '400', '0', '0', '400']);
   const entry = page.getByTestId('entry-5');
-  await entry.getByTestId('amount-0').fill('1000');
-  await entry.getByTestId('amount-1').fill('1000');
-  await page.getByTestId('calculate').click();
-  await expect(page.getByTestId('pl-net-income')).toHaveText('0');
-  await expect(result('通信費')).toHaveText(['6,000', '0', '0', '1,000', '5,000', '0', '0', '0']);
+  const adjustments = [
+    { amount: '1000', expense: '5,000', income: '0',
+      row: '当期純利益', balance: ['0', '0', '0', '0'] },
+    { amount: '600', expense: '5,400', income: '-400',
+      row: '当期純損失', balance: ['0', '400', '400', '0'] },
+  ];
+  for (const adjustment of adjustments) {
+    await entry.getByTestId('amount-0').fill(adjustment.amount);
+    await entry.getByTestId('amount-1').fill(adjustment.amount);
+    await page.getByTestId('calculate').click();
+    await expect(page.getByTestId('pl-net-income')).toHaveText(adjustment.income);
+    await expect(result('通信費')).toHaveText(['6,000', '0', '0', format(adjustment.amount), adjustment.expense, '0', '0', '0']);
+    await expect(result(adjustment.row)).toHaveText(['0', '0', '0', '0', ...adjustment.balance]);
+  }
 });
 
 test('最大明細数の元帳と並行計算で金額・開閉残高を保持する', async ({ request }) => {
