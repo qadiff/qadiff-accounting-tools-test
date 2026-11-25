@@ -80,7 +80,7 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
   - 総勘定元帳残高は、`-` と `−` のどちらの負号でも受け付ける。
 - 数値の書式（カルチャ）：
   - 7つのカルチャ（ja-JP、en-US、en-IN、de-DE、de-CH、fr-FR、sv-SE）すべてで、画面が書いた数値を C# がそのまま読めることを往復で確かめる。
-  - 読み取りの34例：
+  - 読み取りの37例：
     - 拒否するもの：桁区切りの位置違い（ja-JP、de-DE、en-IN）、先頭が0のグループ、上付き・丸数字・方向の上書きの文字。
     - 読むもの：全角、各種の空白と `−`、LRM・ZWSP・BOM の除去。
   - `Number-Culture` ヘッダーがクッキーより優先されること。
