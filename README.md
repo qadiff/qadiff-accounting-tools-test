@@ -6,7 +6,7 @@ Playwright と Chromium で、2026年度の日商簿記3級・2級と、1級の�
 
 演習を検索して、資料・仕訳・試算表と、PL・BS・CSの実測値と期待値を確認できます。各設問の期待値、Coreの再検証結果、Playwrightの全実行結果も載せています。
 
-以下の実行環境を用意し、Coreの `lean-toolchain` に対応する `lake` と Python 3 を PATH に入れます。`lake` はelanの既定の場所 `~/.elan/bin` にあれば PATH になくても使います。別の場所は `LAKE` で指定します。
+以下の実行環境を用意し、Coreの `lean-toolchain` に対応する `lake` と Python 3 を PATH に入れます。`lake` は `LAKE`、PATH、elanの既定の場所 `~/.elan/bin` の順で探すので（`support/lake.mjs` と `scripts/verify-all.sh`）、PATH になくても `~/.elan/bin` にあれば使います。
 
 ```sh
 npm ci
@@ -105,6 +105,8 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 ## 3リポジトリの一括確認
 
 公開前のため、リポジトリをまたぐ結合はホストのCIでは動きません。ローカルで次のコマンドを実行すると、Coreの証明と実行テスト、Toolsのビルドと SDK のテスト、このリポジトリの単体テストとブラウザーテストを順に実行します。どこかで失敗すると止まります。
+
+`jsonschema` を読み込める Python が必要です。なければビルド前に失敗します（飛ばして成功にはしません）。`qadiff-accounting-core/requirements-dev.txt` を入れるか、`PYTHON=<jsonschema のある python>` を渡してください。ブラウザーテストは `--forbid-only` で実行するので、`test.only` が残っていると失敗します。
 
 ```sh
 npm run verify:all

@@ -1,5 +1,12 @@
 # 変更履歴
 
+## 2026-11-26 検証スクリプトの抜けを塞ぐ
+
+- `support/lake.mjs`（新規）、`support/start-web.mjs`、`support/build-evidence-site.mjs`：`lake` の探し方を `LAKE`、PATH、`~/.elan/bin` の順に統一した。`command -v` と同じく実行できるファイルだけを採り、相対パスの `LAKE` は絶対パスにする。見つからなければ対処を示して失敗する。`start-web.mjs` は Core のビルドが必要なときだけ探す。検証サイトの生成は、見つけた `lake` で3つのコマンドを実行し、`check_proofs.py` も含め全検査の `PATH` の先頭にその場所を置く（以前は PATH に `lake` がないと `spawnSync lake ENOENT` で失敗した）。
+- `scripts/verify-all.sh`：`lake` が見つからなければ、ビルド前に同じ案内を出して止まる。`jsonschema` が `$PYTHON` で読み込めなければ、ビルド前に標準エラーへ案内を出して終了コード1で止まる（以前は `test_schema.py` を飛ばして「All repositories passed」と表示した）。Core のテストは `tests/test_*.py` を1つのループで全部実行する。`npx playwright test` に `--forbid-only` を付け、`test.only` が残っていると失敗する。
+- `tests/lake.test.mjs`（新規）：`LAKE` が優先、PATH が `~/.elan/bin` より先、`~/.elan/bin` が最後の候補、ディレクトリと実行できないファイルは候補にしない、どこにもなければ明確なエラー、を一時ディレクトリで確かめる。
+- `npm run test:unit`（`node --test`）は Node 24 では `only` を指定しても実行を絞らない（`--test-only` が必要で、警告を出して全部実行する）ので、追加の対策はしていない。
+
 ## 2026-11-25 英語の画面と教材のテスト
 
 - `specs/message-languages.spec.ts`：言語を選ぶのが画面と教材全体になったことに合わせて直した。

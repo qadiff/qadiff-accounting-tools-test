@@ -1,16 +1,14 @@
 import { spawn } from 'node:child_process';
-import { accessSync, constants, createWriteStream, existsSync } from 'node:fs';
+import { accessSync, constants, createWriteStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
-import { homedir, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { withBuildLock } from './build-lock.mjs';
+import { findLake } from './lake.mjs';
 
 const coreDirectory = resolve(import.meta.dirname, '../../qadiff-accounting-core');
 const toolsDirectory = resolve(import.meta.dirname, '../../qadiff-accounting-tools');
 const coreExecutable = process.platform === 'win32' ? 'accounting-core.exe' : 'accounting-core';
-// elan's default location, for shells that do not have ~/.elan/bin on PATH.
-const elanLake = resolve(homedir(), '.elan/bin', process.platform === 'win32' ? 'lake.exe' : 'lake');
-const lake = process.env.LAKE ?? (existsSync(elanLake) ? elanLake : 'lake');
 const configuredCore = process.env.ACCOUNTING_CORE_BIN;
 const coreBinary = configuredCore
   ? resolve(configuredCore)
@@ -63,7 +61,7 @@ async function startServer() {
       try {
         accessSync(coreBinary, constants.X_OK);
       } catch {
-        await run(lake, ['build', 'accounting-core'], { cwd: coreDirectory });
+        await run(findLake(), ['build', 'accounting-core'], { cwd: coreDirectory });
       }
     }
     if (shutdownSignal) return;

@@ -7,12 +7,24 @@ root=$(cd "$(dirname "$0")/../.." && pwd)
 core="$root/qadiff-accounting-core"
 tools="$root/qadiff-accounting-tools"
 tests="$root/qadiff-accounting-tools-test"
+# Same lookup order as support/lake.mjs: LAKE, then PATH, then ~/.elan/bin.
 lake=${LAKE:-$(command -v lake || echo "$HOME/.elan/bin/lake")}
+# Absolute, as in support/lake.mjs, because the steps below change directory.
+case $lake in /*) ;; *) lake="$PWD/$lake" ;; esac
+if [ ! -x "$lake" ] || [ -d "$lake" ]; then
+  echo "verify-all: lake not found: put lake on PATH, install elan in ~/.elan, or set LAKE to its path." >&2
+  exit 1
+fi
 # Core's proof audit runs `lake` by name, so the toolchain found here must also be on PATH.
 PATH="$(dirname "$lake"):$PATH"
 export PATH
 python=${PYTHON:-python3}
 binary="$core/.lake/build/bin/accounting-core"
+
+if ! "$python" -c 'import jsonschema' 2>/dev/null; then
+  echo "verify-all: $python cannot import jsonschema; install $core/requirements-dev.txt or pass PYTHON=<python with jsonschema>." >&2
+  exit 1
+fi
 
 step() { printf '\n== %s\n' "$1"; }
 
@@ -26,14 +38,8 @@ cd "$core"
 
 step "Core: executable tests"
 for test in tests/test_*.py; do
-  [ "$test" = tests/test_schema.py ] && continue
   "$python" "$test"
 done
-if "$python" -c 'import jsonschema' 2>/dev/null; then
-  "$python" tests/test_schema.py
-else
-  echo "Skipped tests/test_schema.py: install requirements-dev.txt to run it."
-fi
 
 step "Tools: builds, SDK regression and the C# demo against Core"
 cd "$tools"
@@ -46,6 +52,6 @@ step "Tools Test: typecheck, unit tests and the browser suite"
 cd "$tests"
 npm run typecheck
 npm run test:unit
-ACCOUNTING_CORE_BIN="$binary" npx playwright test
+ACCOUNTING_CORE_BIN="$binary" npx playwright test --forbid-only
 
 step "All repositories passed"

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
+import { findLake } from './lake.mjs';
 import { httpUrl, readEvidenceReport } from './evidence-report.mjs';
 import { repositorySnapshot } from './revisions.mjs';
 
@@ -32,7 +33,9 @@ function run(command, args, options, captureOutput = false) {
 }
 
 function runCoreChecks(leanToolchain) {
-  const env = { ...process.env, ELAN_TOOLCHAIN: leanToolchain };
+  const lake = findLake();
+  // check_proofs.py runs `lake` by name, so the lake found here must be first on PATH for every check.
+  const env = { ...process.env, ELAN_TOOLCHAIN: leanToolchain, PATH: [dirname(lake), process.env.PATH].filter(Boolean).join(delimiter) };
   const options = { cwd: repositories.core, env };
   const pinnedVersion = /:v([0-9][^\s]*)$/.exec(leanToolchain)?.[1];
   const checks = [
@@ -44,7 +47,7 @@ function runCoreChecks(leanToolchain) {
   return checks.map(([command, ...args]) => {
     const name = [command, ...args].join(' ');
     console.log(`> ${name}`);
-    const output = run(command, args, options, true);
+    const output = run(command === 'lake' ? lake : command, args, options, true);
     if (name === 'lake env lean --version' && pinnedVersion) {
       assert(output.startsWith(`Lean (version ${pinnedVersion},`),
         `Lake is using ${output}, but Core pins ${leanToolchain}.`);
