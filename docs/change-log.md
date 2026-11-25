@@ -1,5 +1,13 @@
 # 変更履歴
 
+## 2026-11-25 Coreの拒否経路の検証
+
+- `support/fake-core.mjs` に、要求文中の印 `core-reject-uncoded`（符号なしの拒否）と `core-reject-coded`（`SIMULATED_CODE:secret detail`）を追加する。環境変数 `FAKE_CORE_SWITCHES` のディレクトリに `reject-<operation>` があると、その操作を `<1行目、空なら SIMULATED_REJECTION>:simulated rejection` で拒否する。教材データだけの要求には印を入れられないため、スイッチを使う。
+- `playwright.config.ts` は2台目の Web のポートごとに `os.tmpdir()` 下のスイッチ用ディレクトリを作り、起動時に前回の残りを消して `FAKE_CORE_SWITCHES` に渡す。設定ファイルは各ワーカーでも読み込まれるので、消すのは主プロセスだけにする。パスの算出とスイッチの出し入れ（`withRejected`）は `support/fake-core-switches.ts` にまとめ、設定と spec の両方が使う。
+- `support/start-web.mjs` は、環境変数 `ACCOUNTING_E2E_LOG` があれば Web の出力をそのファイルにも書く。2台目の Web は同じディレクトリの `web.log` に書き、教材データの拒否のテストは、Core のメッセージがログに残ることも確認する。
+- `specs/core-failures.spec.ts` に4件を追加する。損益分岐点の表と計算式の答えを Core が拒否すると、422ではなく503 `CORE_UNAVAILABLE`（`coreCode` なし）になり、Web のログに Core のメッセージが残り、スイッチを外した次の要求は200になる（失敗が `SingleFlight` に残らない）。符号なしの入力拒否は422 `CORE_REJECTED` の `coreCode: UNKNOWN`、符号付きは `coreCode: SIMULATED_CODE` で、Core の詳細文は応答に含まれない。
+- C# の `OnLessonData` の削除、`UNKNOWN` への置き換えの削除、`SingleFlight` の失敗の除去の停止、詳細文の漏えい、教材データの拒否のログ行の削除で、各テストが失敗することを一時的な変更で確認した（変更は元に戻した）。
+
 ## 2026-11-25 ブラウザー算術ガードの構文解析
 
 - `tests/browser-arithmetic.test.mjs` は、`wwwroot/*.js` を TypeScript コンパイラーで構文解析する（`support/browser-arithmetic-check.mjs`）。文字列やコメントの中身は対象外になる。

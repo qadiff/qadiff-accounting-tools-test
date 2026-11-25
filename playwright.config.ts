@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
+import { failureHostLog, resetSwitchDirectory, switchDirectory } from './support/fake-core-switches.js';
 
 const port = process.env.ACCOUNTING_E2E_PORT ?? '45879';
 if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65_535) {
@@ -9,6 +10,13 @@ const baseURL = `http://127.0.0.1:${Number(port)}`;
 const failurePort = Number(port) + 1;
 if (failurePort > 65_535) throw new Error('ACCOUNTING_E2E_PORT must leave room for the failure server on the next port.');
 const failureURL = `http://127.0.0.1:${failurePort}`;
+// Per-port directory of the failure host: the fake Core's switch files and the host's log. The test workers inherit
+// the variable, so specs find the same directory. Playwright loads this file again in every worker
+// (TEST_WORKER_INDEX set there); only the main process clears what an earlier run left, so a worker that starts
+// during a test cannot remove an active switch.
+const fakeCoreSwitches = switchDirectory(failurePort);
+if (process.env.TEST_WORKER_INDEX === undefined) resetSwitchDirectory(fakeCoreSwitches);
+process.env.FAKE_CORE_SWITCHES = fakeCoreSwitches;
 // Requests that carry no failure marker go on to the same real Core the normal server uses.
 const realCore = process.env.ACCOUNTING_CORE_BIN
   ? resolve(process.env.ACCOUNTING_CORE_BIN)
@@ -63,6 +71,8 @@ export default defineConfig({
         ACCOUNTING_E2E_URL: failureURL,
         ACCOUNTING_CORE_BIN: resolve(import.meta.dirname, 'support/fake-core.mjs'),
         FAKE_CORE_DELEGATE: realCore,
+        FAKE_CORE_SWITCHES: fakeCoreSwitches,
+        ACCOUNTING_E2E_LOG: failureHostLog(fakeCoreSwitches),
         Accounting__CoreTimeoutSeconds: '2',
         Logging__LogLevel__Default: 'Warning',
       },

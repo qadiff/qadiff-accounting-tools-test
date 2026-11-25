@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { accessSync, constants, existsSync } from 'node:fs';
+import { accessSync, constants, createWriteStream, existsSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { homedir, tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -23,10 +23,18 @@ function stop(signal) {
   activeChild?.kill(signal);
 }
 
-async function run(command, args, options) {
+// With `logFile`, the child's output also goes to that file, so specs can read the host's log.
+async function run(command, args, options, logFile) {
   if (shutdownSignal) return;
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { stdio: 'inherit', ...options });
+    const child = spawn(command, args, { stdio: logFile ? ['inherit', 'pipe', 'pipe'] : 'inherit', ...options });
+    if (logFile) {
+      const log = createWriteStream(logFile, { flags: 'a' });
+      for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
+        from.on('data', chunk => { to.write(chunk); log.write(chunk); });
+      }
+      child.once('close', () => log.end());
+    }
     activeChild = child;
     let childError;
     child.on('error', error => { childError ??= error; });
@@ -66,7 +74,8 @@ async function startServer() {
     await withBuildLock(
       () => run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory], { cwd: toolsDirectory }),
       { shuttingDown: () => Boolean(shutdownSignal) });
-    await run('dotnet', [resolve(outputDirectory, 'AccountingWeb.dll'), '--urls', process.env.ACCOUNTING_E2E_URL], options);
+    await run('dotnet', [resolve(outputDirectory, 'AccountingWeb.dll'), '--urls', process.env.ACCOUNTING_E2E_URL], options,
+      process.env.ACCOUNTING_E2E_LOG);
   } finally {
     await rm(sandbox, { recursive: true, force: true });
   }
