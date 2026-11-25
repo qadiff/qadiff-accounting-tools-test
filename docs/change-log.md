@@ -1,5 +1,16 @@
 # 変更履歴
 
+## 2026-11-25 メッセージの言語のテスト
+
+- `specs/message-languages.spec.ts`：メッセージを日本語と英語から選べることを確かめる（23件）。
+  - `/message-language.js` と、ヘッダー `Message-Language`・クッキー `message-language`・既定値の優先順。大文字・小文字を区別せず、知らない名前は無視する。
+  - 26種類のエラー応答を両言語で送り、`message` 以外（状態・`code`・`entryId`・`eventId`）が同じで、英語に日本語の文字が含まれないこと。補助簿は負の値の13例と、桁数・IDの誤りを含む。代表の英文は文字どおりに照合する。
+  - 画面：教材ページの状態・合計欄・エラー、確認問題、補助簿のエラーが英語で `lang="en"` を持つ。別のタブがクッキーを変えても、開いているページは自分の言語を送る。クッキーがなければ日本語。
+  - `messages.js` の全メッセージが両言語にそろい、英語に日本語の文字がないこと。
+  - 設定ページの言語の選択欄：選んだだけでは変わらず、適用すると読み直して選択欄にフォーカスが戻る。
+- `specs/core-failures.spec.ts`：Core の拒否（`CORE_REJECTED`、`coreCode` は変わらない）と障害（`CORE_UNAVAILABLE`）も英語で返すこと。
+- `support/requests.ts` に `languageHeader` と `languageCookie` を加えた。
+
 ## 2026-11-25 負の数の入力と数値の書式（カルチャ）のテスト
 
 - `specs/negative-inputs.spec.ts`：学習者が入力した負の数を拒否する経路を確かめる。

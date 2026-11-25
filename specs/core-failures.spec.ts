@@ -11,8 +11,9 @@ test.afterEach(clearSwitches);
 
 const lessonId = 'credit-sale';
 
-function calculate(request: APIRequestContext, entryId: string) {
+function calculate(request: APIRequestContext, entryId: string, headers?: Record<string, string>) {
   return request.post('/api/calculate', {
+    headers,
     data: {
       lessonId,
       entries: [{ id: entryId, memo: 'failure injection', lines: [
@@ -44,6 +45,21 @@ test('Coreが符号付きで入力を拒否すると422 CORE_REJECTEDにそのco
   const text = await response.text();
   expect(JSON.parse(text)).toMatchObject({ code: 'CORE_REJECTED', coreCode: 'SIMULATED_CODE' });
   expect(text).not.toContain('secret detail');
+  await expectHostRecovered(request);
+});
+
+test('Coreの拒否と障害もMessage-Languageの言語で返し、codeとcoreCodeは変わらない', async ({ request }) => {
+  const english = { 'Message-Language': 'en' };
+  const rejected = await calculate(request, 'core-reject-coded', english);
+  expect(rejected.status()).toBe(422);
+  expect(await rejected.json()).toEqual({
+    code: 'CORE_REJECTED', coreCode: 'SIMULATED_CODE', message: 'Core did not accept the input. Check what you entered.',
+  });
+  const crashed = await calculate(request, 'core-crash', english);
+  expect(crashed.status()).toBe(503);
+  expect(await crashed.json()).toEqual({
+    code: 'CORE_UNAVAILABLE', message: 'The calculation service is unavailable. Try again later.',
+  });
   await expectHostRecovered(request);
 });
 

@@ -5,6 +5,10 @@ import type { APIRequestContext, APIResponse } from '@playwright/test';
 export const cultureHeader = (name: string) => ({ headers: { 'Number-Culture': name } });
 export const cultureCookie = (name: string) => ({ headers: { cookie: `number-culture=${name}` } });
 
+// The message language is chosen the same way: the `Message-Language` header, else the `message-language` cookie.
+export const languageHeader = (name: string) => ({ headers: { 'Message-Language': name } });
+export const languageCookie = (name: string) => ({ headers: { cookie: `message-language=${name}` } });
+
 export type Culture = { headers: Record<string, string> } | undefined;
 
 // The credit-sale lesson's draft: a receivable of 120,000 against a sales line whose amount the test chooses.
