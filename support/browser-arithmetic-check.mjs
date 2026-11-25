@@ -19,7 +19,8 @@ const nameOf = node => {
 };
 const strip = node => ts.isParenthesizedExpression(node) ? strip(node.expression) : node;
 
-// `config`: { positionalNames, pixelHelpers, textCalls, pixelFunctions } (all Sets of names).
+// `config`: { positionalNames, positionalProperties, pixelHelpers, textCalls, pixelFunctions } (all Sets of strings;
+// pixelFunctions entries are '<file>:<function>').
 export function checkSource(text, config, fileName = 'snippet.js') {
   const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const violations = [];
@@ -38,7 +39,9 @@ export function checkSource(text, config, fileName = 'snippet.js') {
     node = strip(node);
     if (ts.isNumericLiteral(node)) return true;
     if (ts.isIdentifier(node)) return config.positionalNames.has(node.text);
-    if (ts.isPropertyAccessExpression(node)) return node.name.text === 'length' || config.positionalNames.has(node.name.text);
+    if (ts.isPropertyAccessExpression(node)) {
+      return node.name.text === 'length' || config.positionalProperties.has(node.getText(source).replace(/\s+/g, ''));
+    }
     if (ts.isCallExpression(node)) return config.pixelHelpers.has(nameOf(node.expression));
     if (ts.isPrefixUnaryExpression(node)) return node.operator === K.MinusToken && positional(node.operand);
     if (ts.isBinaryExpression(node)) {
@@ -58,21 +61,22 @@ export function checkSource(text, config, fileName = 'snippet.js') {
       ? (node.name && ts.isIdentifier(node.name) ? node.name.text
         : ts.isVariableDeclaration(node.parent) && ts.isIdentifier(node.parent.name) ? node.parent.name.text : undefined)
       : undefined;
-    if (functionName && config.pixelFunctions.has(functionName)) pixel = true;
+    if (functionName && config.pixelFunctions.has(`${fileName}:${functionName}`)) pixel = true;
     if (!pixel) inspect(node);
     ts.forEachChild(node, child => visit(child, pixel));
   };
 
   const inspect = node => {
-    const access = node.parent && ts.isPropertyAccessExpression(node.parent) ? node.parent : undefined;
-    const isMemberName = access?.name === node;
-    // Number.isInteger only tests a value; it converts nothing.
-    const isPredicate = access?.name.text === 'isInteger';
-    if (ts.isIdentifier(node) && numberConversions.has(node.text) && !isMemberName && !isPredicate) {
-      report(node, 'number conversion');
-    } else if (ts.isPropertyAccessExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'Math'
-      && !/^[A-Z0-9_]+$/.test(node.name.text)) {
-      report(node, 'Math member');
+    if (ts.isIdentifier(node) && numberConversions.has(node.text)) {
+      const access = ts.isPropertyAccessExpression(node.parent) ? node.parent : undefined;
+      // Number.isInteger only tests a value; it converts nothing.
+      const isPredicate = node.text === 'Number' && access?.expression === node && access.name.text === 'isInteger';
+      if (!isPredicate) report(node, 'number conversion');
+    } else if (ts.isIdentifier(node) && node.text === 'Math') {
+      let target = ts.isPropertyAccessExpression(node.parent) ? node.parent : node;
+      if (target !== node && target.expression === node && /^[A-Z0-9_]+$/.test(target.name.text)) return; // Math.PI
+      if (target !== node && ts.isCallExpression(target.parent) && target.parent.expression === target) target = target.parent;
+      report(target, 'Math');
     } else if (ts.isPrefixUnaryExpression(node)) {
       const operator = node.operator;
       if (operator === K.PlusToken && !ts.isNumericLiteral(strip(node.operand))) report(node, 'unary +');
@@ -93,5 +97,34 @@ export function checkSource(text, config, fileName = 'snippet.js') {
   };
 
   visit(source, false);
+  return violations;
+}
+
+// Checks an HTML file: every <script> needs a src attribute and no inline body, and no element may carry an inline
+// event-handler attribute (on<name>=). Regex-based, not a full HTML parser: comments are blanked first, a tag it
+// cannot parse is reported when it starts with <script, and other malformed markup is not looked at.
+export function checkHtml(text, fileName = 'snippet.html') {
+  const violations = [];
+  const blanked = text.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '));
+  const lineOf = index => blanked.slice(0, index).split('\n').length;
+  const add = (index, reason, snippet) => violations.push(`${fileName}:${lineOf(index)} ${reason}: ${snippet.split('\n')[0].slice(0, 80)}`);
+  const attribute = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g;
+  const tag = /<([a-zA-Z][\w-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*\/?>/g;
+  const parsedScripts = new Set();
+  for (const match of blanked.matchAll(tag)) {
+    const [whole, name, attributes] = match;
+    const names = [...attributes.matchAll(attribute)].map(a => a[1].toLowerCase());
+    for (const attr of names) if (/^on[a-z]+$/.test(attr)) add(match.index, 'inline event handler', whole);
+    if (name.toLowerCase() === 'script') {
+      parsedScripts.add(match.index);
+      if (!names.includes('src')) add(match.index, 'script without src', whole);
+      const end = blanked.slice(match.index + whole.length).search(/<\/script/i);
+      const body = end < 0 ? blanked.slice(match.index + whole.length) : blanked.slice(match.index + whole.length, match.index + whole.length + end);
+      if (body.trim() !== '') add(match.index, 'inline script body', whole + body.trim());
+    }
+  }
+  for (const match of blanked.matchAll(/<script\b/gi)) {
+    if (!parsedScripts.has(match.index)) add(match.index, 'unparsable script tag', blanked.slice(match.index));
+  }
   return violations;
 }

@@ -1,5 +1,14 @@
 # 変更履歴
 
+## 2026-11-25 ブラウザー算術ガードの抜け穴の修正
+
+- `Number`・`parseInt`・`parseFloat`・`BigInt` は、`window.parseInt(x)` や `const n = Number` のようにプロパティ名や別名として現れても報告する。例外は `Number.isInteger(v)` の `Number` だけ（値の判定のみ）。
+- 識別子 `Math` は、`const { round } = Math`、`Math["round"](x)`、`const M = Math`、`window.Math.round(x)` を含めてすべて報告する。例外は `Math.PI` のような大文字の定数だけ。
+- 画素変換の例外は `'<ファイル>:<関数>'` で指定する（`'cvp.js:draw'` のみ）。`books.js` など他のファイルの `draw` は通常どおり検査する。
+- プロパティ名だけでは「位置・カウンター」と見なさない。プロパティは `.length` か、全体の文字列が `positionalProperties` にあるもの（`period.number`＝app.js、`state.counter`＝registers.js）だけを認める。`positionalNames` は裸の識別子にだけ適用し、実スクリプトで不要になった `counter` と `number` を削除した。
+- 走査範囲を `wwwroot` 以下の `.js`・`.mjs` の再帰探索に広げ、`.html` も検査する（`checkHtml`、正規表現による簡易検査）。`<script>` は `src` が必須で本文は空、`on<名前>=` のイベントハンドラー属性は禁止。
+- 自己テストに、`window.parseInt`、`globalThis.Number`、`Number.parseFloat`、`Math` の分割代入・添字・別名、`books.js` の `draw`、`row.start`、`unit.scale` などと、HTML の検査（インラインスクリプト、`onclick`）を追加した。テスト冒頭のコメントを新しい規則と検出できないものに合わせて書き直した。
+
 ## 2026-11-25 Coreの拒否経路の検証
 
 - `support/fake-core.mjs` に、要求文中の印 `core-reject-uncoded`（符号なしの拒否）と `core-reject-coded`（`SIMULATED_CODE:secret detail`）を追加する。環境変数 `FAKE_CORE_SWITCHES` のディレクトリに `reject-<operation>` があると、その操作を `<1行目、空なら SIMULATED_REJECTION>:simulated rejection` で拒否する。教材データだけの要求には印を入れられないため、スイッチを使う。
