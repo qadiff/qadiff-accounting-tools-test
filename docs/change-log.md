@@ -1,5 +1,18 @@
 # 変更履歴
 
+## 2026-11-25 英語の画面と教材のテスト
+
+- `specs/message-languages.spec.ts`：言語を選ぶのが画面と教材全体になったことに合わせて直した。
+  - `/message-language.js` は2行の export（`language` と `dictionary`）。英語の辞書は空でなく、値に日本語がなく、`{n}` がキーと同じ。日本語では空。ページから `import()` でも読める。
+  - 要素ごとの `lang` をやめ、`<html lang>` を確かめる。`messages.js` の目録のテストは辞書のテストに置き換えた。補助簿の英語の画面は英語のラベルで操作する。
+- `specs/english-pages.spec.ts`（新規）：
+  - 英語の画面に日本語が残っていないこと（教材5種、貸倒引当金の調整、設定、割合計算、補助簿4種、確認問題、決算の流れ）。走査は `support/language-scan.ts`。日本語では日本語を見つける対照つき。
+  - 英語の `/api/lessons`・`/api/coverage`・`/api/rates/exercises` に日本語がなく、日本語の応答と同じ構造であること。
+  - 確認問題の英語での採点（選択肢・数値・説明・画面）、貸倒引当金の提案の英語の摘要、決算の科目 `Retained earnings`、割合計算の英語の練習問題。
+- `tests/ui-text.test.mjs`（新規）：画面の文言（`t("…")` とHTMLの日本語）と `translations/en/ui.json` の項目の過不足、値の日本語、`{n}` の一致。
+- `support/language-scan.ts`（新規）：ページ上の日本語の走査、JSONの木の並行比較（`compareTranslated`）、日本語の探索（`anyJapanese`）。
+- 書いた時点で見つかった差は1件で、アプリ側で直した：仕訳の合計欄の `t("借方 {0} ／ 貸方 {1}")` に `ui.json` の項目がなく、英語の画面でも日本語のまま出ていた。`ui-text.test.mjs` と英語の画面の走査の両方がこれを検出した。
+
 ## 2026-11-25 メッセージの言語のテスト
 
 - `specs/message-languages.spec.ts`：メッセージを日本語と英語から選べることを確かめる（23件）。

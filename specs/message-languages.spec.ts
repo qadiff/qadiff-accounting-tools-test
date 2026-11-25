@@ -2,10 +2,10 @@ import { expect, test, type APIRequestContext, type APIResponse, type Page } fro
 import {
   languageCookie, languageHeader, postAllowance, postJournal, postRate, postRegister,
 } from '../support/requests.js';
+import { japanese } from '../support/language-scan.js';
 
 // The host writes its messages in the language of the request header `Message-Language`, else the cookie
 // `message-language`, else ja. An unknown name is ignored, not rejected. Codes and ids never change.
-const japanese = /[\u3040-\u30ff\u3400-\u9fff\uff01-\uff5e]/;
 const day = '2026-04-01';
 const invalidAmount = {
   ja: '金額は1円以上の整数を18桁以内で入力してください。',
@@ -70,26 +70,56 @@ for (const [name, register, events] of registerCases) {
 }
 
 test.describe('/message-language.js', () => {
+  // The module has two export lines, `language` and `dictionary`, each a JSON value.
   const load = async (request: APIRequestContext, cookie?: string) => {
     const response = await request.get('/message-language.js', cookie === undefined ? undefined : languageCookie(cookie));
     expect(response.status()).toBe(200);
     expect(response.headers()['content-type']).toContain('text/javascript');
     expect(response.headers()['cache-control']).toContain('no-store');
-    const body = await response.text();
-    expect(body.startsWith('export const language = ')).toBe(true);
-    return JSON.parse(body.slice('export const language = '.length).replace(/;\s*$/, ''));
+    const lines = (await response.text()).split('\n').filter(line => line !== '');
+    expect(lines).toHaveLength(2);
+    expect(lines[0].startsWith('export const language = ')).toBe(true);
+    expect(lines[1].startsWith('export const dictionary = ')).toBe(true);
+    const value = (line: string, name: string) => JSON.parse(line.slice(`export const ${name} = `.length).replace(/;\s*$/, ''));
+    return { language: value(lines[0], 'language'), dictionary: value(lines[1], 'dictionary') as Record<string, string> };
   };
 
   test('ja is the default, and an unknown cookie falls back to it', async ({ request }) => {
-    for (const cookie of [undefined, 'fr', '']) expect((await load(request, cookie)).name).toBe('ja');
+    for (const cookie of [undefined, 'fr', '']) expect((await load(request, cookie)).language.name).toBe('ja');
   });
 
   test('the cookie selects the language and the supported list is fixed', async ({ request }) => {
-    const language = await load(request, 'en');
+    const { language } = await load(request, 'en');
     expect(language).toEqual({
       name: 'en', supported: [{ name: 'ja', displayName: '日本語' }, { name: 'en', displayName: 'English' }],
     });
-    expect((await load(request, 'EN')).name).toBe('en');
+    expect((await load(request, 'EN')).language.name).toBe('en');
+  });
+
+  test('the English dictionary is English and keeps every placeholder; the Japanese one is empty', async ({ request }) => {
+    const { dictionary } = await load(request, 'en');
+    const entries = Object.entries(dictionary);
+    expect(entries.length).toBeGreaterThan(200);
+    const placeholders = (text: string) => (text.match(/\{\d+\}/g) ?? []).sort();
+    for (const [key, value] of entries) {
+      expect(typeof value, key).toBe('string');
+      expect(value, key).not.toBe('');
+      expect(value, key).not.toMatch(japanese);
+      expect(placeholders(value), key).toEqual(placeholders(key));
+    }
+    for (const cookie of [undefined, 'ja', 'fr']) expect((await load(request, cookie)).dictionary).toEqual({});
+  });
+
+  test('a page can import the module and sees the same values', async ({ page, baseURL }) => {
+    await page.context().addCookies([{ name: 'message-language', value: 'en', url: baseURL! }]);
+    await page.goto('/settings.html');
+    const loaded = await page.evaluate(async () => {
+      const path = '/message-language.js';
+      const module = await import(path);
+      return { name: module.language.name, size: Object.keys(module.dictionary).length };
+    });
+    expect(loaded.name).toBe('en');
+    expect(loaded.size).toBeGreaterThan(200);
   });
 });
 
@@ -198,11 +228,10 @@ test.describe('pages in English', () => {
       await page.goto('/');
       const status = page.getByTestId('calculation-status');
       await expect(status).toHaveText('The financial statements have been updated.');
-      await expect(status).toHaveAttribute('lang', 'en');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
       const entry = page.getByTestId('entry-0');
       const balance = entry.locator('.entry-balance');
       await expect(balance).toHaveText('Debit 120,000 / Credit 120,000');
-      await expect(balance).toHaveAttribute('lang', 'en');
       await entry.getByTestId('amount-1').fill('-120000');
       await expect(balance).toHaveText('Check the accounts and amounts');
       await expect(balance).toHaveAttribute('data-state', 'incomplete');
@@ -213,7 +242,6 @@ test.describe('pages in English', () => {
       expect(await messageOf(response)).toBe(invalidAmount.en);
       const error = page.getByTestId('calculation-error');
       await expect(error).toHaveText(invalidAmount.en);
-      await expect(error).toHaveAttribute('lang', 'en');
     });
 
     test('a page keeps its own language after another tab changes the cookie', async ({ page, baseURL }) => {
@@ -237,18 +265,17 @@ test.describe('pages in English', () => {
       await page.getByTestId('check-answers').click();
       const status = page.getByTestId('answer-status');
       await expect(status).toHaveText('Enter at least one answer.');
-      await expect(status).toHaveAttribute('lang', 'en');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     });
 
     test('the registers page reports a rejected event in English', async ({ page }) => {
       await page.goto('/registers.html');
       await page.locator('[data-register="inventory"]').click();
       await page.locator('#register-example').click();
-      await page.getByRole('group', { name: '取引 2', exact: true }).getByLabel('数量', { exact: true }).fill('-1');
+      await page.getByRole('group', { name: 'Transaction 2', exact: true }).getByLabel('Quantity', { exact: true }).fill('-1');
       await page.locator('#register-calculate').click();
       const status = page.locator('#register-status');
       await expect(status).toHaveText(/ — Quantity must be greater than 0\.$/);
-      await expect(status).toHaveAttribute('lang', 'en');
     });
   });
 
@@ -256,7 +283,7 @@ test.describe('pages in English', () => {
     await page.goto('/');
     const status = page.getByTestId('calculation-status');
     await expect(status).toHaveText('3表を更新しました。');
-    await expect(status).toHaveAttribute('lang', 'ja');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
     const entry = page.getByTestId('entry-0');
     await expect(entry.locator('.entry-balance')).toHaveText('借方 120,000 ／ 貸方 120,000');
     await entry.getByTestId('amount-1').fill('-120000');
@@ -264,37 +291,6 @@ test.describe('pages in English', () => {
     const [response] = await calculate(page);
     expect(response.request().headers()['message-language']).toBe('ja');
     await expect(page.getByTestId('calculation-error')).toHaveText(invalidAmount.ja);
-  });
-});
-
-test.describe('the browser message catalog', () => {
-  const collect = async (page: Page, name: string, baseURL: string) => {
-    await page.context().clearCookies();
-    await page.context().addCookies([{ name: 'message-language', value: name, url: baseURL }]);
-    await page.goto('/settings.html');
-    return page.evaluate(async () => {
-      const path = '/messages.js';
-      const { text } = await import(path);
-      const samples = ['1', '2'];
-      return Object.fromEntries(Object.entries(text as Record<string, unknown>).map(([key, value]) =>
-        [key, typeof value === 'function' ? (value as (...args: string[]) => unknown)(...samples) : value]));
-    }) as Promise<Record<string, unknown>>;
-  };
-
-  test('both languages have every message, and only Japanese uses Japanese characters', async ({ page, baseURL }) => {
-    const ja = await collect(page, 'ja', baseURL!);
-    const en = await collect(page, 'en', baseURL!);
-    expect(Object.keys(en)).toEqual(Object.keys(ja));
-    expect(Object.keys(ja).length).toBeGreaterThan(40);
-    for (const key of Object.keys(ja)) {
-      expect(typeof ja[key], key).toBe('string');
-      expect(typeof en[key], key).toBe('string');
-      expect(ja[key], key).not.toBe('');
-      expect(en[key], key).not.toBe('');
-      expect(en[key], key).not.toBe(ja[key]);
-      expect(en[key] as string, key).not.toMatch(japanese);
-      expect(ja[key] as string, key).toMatch(japanese);
-    }
   });
 });
 
