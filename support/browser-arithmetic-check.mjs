@@ -5,6 +5,12 @@ import ts from 'typescript';
 const { SyntaxKind: K } = ts;
 
 const numberConversions = new Set(['Number', 'parseInt', 'parseFloat', 'BigInt']);
+// Names that convert values or run code from text: reported as identifiers and as string keys in element access.
+const bannedName = name => numberConversions.has(name) || name === 'eval' || name === 'Function' || name === 'WebAssembly'
+  || /^(Big)?(Int|Uint|Float)\d+(Clamped)?Array$/.test(name);
+// A module specifier is local only when it is a string literal starting with ./ ../ or a single /.
+const localSpecifier = node => node !== undefined && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+  && /^(\.\/|\.\.\/|\/(?!\/))/.test(node.text);
 const arithmeticOperators = new Set([K.MinusToken, K.AsteriskToken, K.SlashToken, K.PercentToken, K.AsteriskAsteriskToken,
   K.BarToken, K.AmpersandToken, K.CaretToken, K.LessThanLessThanToken, K.GreaterThanGreaterThanToken,
   K.GreaterThanGreaterThanGreaterThanToken]);
@@ -67,11 +73,20 @@ export function checkSource(text, config, fileName = 'snippet.js') {
   };
 
   const inspect = node => {
-    if (ts.isIdentifier(node) && numberConversions.has(node.text)) {
+    if (ts.isIdentifier(node) && bannedName(node.text)) {
       const access = ts.isPropertyAccessExpression(node.parent) ? node.parent : undefined;
       // Number.isInteger only tests a value; it converts nothing.
       const isPredicate = node.text === 'Number' && access?.expression === node && access.name.text === 'isInteger';
-      if (!isPredicate) report(node, 'number conversion');
+      if (!isPredicate) report(node, 'number conversion or code evaluation');
+    } else if (ts.isElementAccessExpression(node)) {
+      const key = node.argumentExpression;
+      if ((ts.isStringLiteral(key) || ts.isNoSubstitutionTemplateLiteral(key)) && (bannedName(key.text) || key.text === 'Math')) {
+        report(node, 'banned global by string key');
+      }
+    } else if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      if (node.moduleSpecifier && !localSpecifier(node.moduleSpecifier)) report(node, 'module from outside the site');
+    } else if (ts.isCallExpression(node) && node.expression.kind === K.ImportKeyword) {
+      if (!localSpecifier(node.arguments[0])) report(node, 'dynamic import from outside the site');
     } else if (ts.isIdentifier(node) && node.text === 'Math') {
       let target = ts.isPropertyAccessExpression(node.parent) ? node.parent : node;
       if (target !== node && target.expression === node && /^[A-Z0-9_]+$/.test(target.name.text)) return; // Math.PI
@@ -100,31 +115,32 @@ export function checkSource(text, config, fileName = 'snippet.js') {
   return violations;
 }
 
-// Checks an HTML file: every <script> needs a src attribute and no inline body, and no element may carry an inline
-// event-handler attribute (on<name>=). Regex-based, not a full HTML parser: comments are blanked first, a tag it
-// cannot parse is reported when it starts with <script, and other malformed markup is not looked at.
+// Checks an HTML file with regular expressions (not a parser). Comments are blanked first (newlines kept). Every tag
+// is matched with quoted attribute values skipped, so a quoted '>' or '<script>' inside a value is not a tag end or
+// a script. Reported: a tag with no closing '>'; an on<name>= attribute (also after '/' or a closing quote);
+// "javascript:" anywhere in a tag; a srcdoc attribute; a <script> without a same-site src (a scheme such as https:
+// or data:, or a protocol-relative //, is rejected) or with a body that is not whitespace. A data block such as
+// <script type="application/json"> or an import map therefore counts as an inline body: that is intended.
 export function checkHtml(text, fileName = 'snippet.html') {
   const violations = [];
   const blanked = text.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '));
-  const lineOf = index => blanked.slice(0, index).split('\n').length;
-  const add = (index, reason, snippet) => violations.push(`${fileName}:${lineOf(index)} ${reason}: ${snippet.split('\n')[0].slice(0, 80)}`);
-  const attribute = /([^\s"'<>\/=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?/g;
-  const tag = /<([a-zA-Z][\w-]*)((?:\s+[^\s"'<>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'>]+))?)*)\s*\/?>/g;
-  const parsedScripts = new Set();
-  for (const match of blanked.matchAll(tag)) {
-    const [whole, name, attributes] = match;
-    const names = [...attributes.matchAll(attribute)].map(a => a[1].toLowerCase());
-    for (const attr of names) if (/^on[a-z]+$/.test(attr)) add(match.index, 'inline event handler', whole);
-    if (name.toLowerCase() === 'script') {
-      parsedScripts.add(match.index);
-      if (!names.includes('src')) add(match.index, 'script without src', whole);
-      const end = blanked.slice(match.index + whole.length).search(/<\/script/i);
-      const body = end < 0 ? blanked.slice(match.index + whole.length) : blanked.slice(match.index + whole.length, match.index + whole.length + end);
-      if (body.trim() !== '') add(match.index, 'inline script body', whole + body.trim());
-    }
-  }
-  for (const match of blanked.matchAll(/<script\b/gi)) {
-    if (!parsedScripts.has(match.index)) add(match.index, 'unparsable script tag', blanked.slice(match.index));
+  const add = (index, reason, snippet) => violations.push(
+    `${fileName}:${blanked.slice(0, index).split('\n').length} ${reason}: ${snippet.split('\n')[0].slice(0, 80)}`);
+  for (const match of blanked.matchAll(/<([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)(>?)/g)) {
+    const [whole, name, attributes, close] = match;
+    if (close === '') add(match.index, 'unterminated tag', whole);
+    if (/(^|[\s/"'])on[a-z]+\s*=/i.test(attributes)) add(match.index, 'inline event handler', whole);
+    if (/javascript:/i.test(attributes)) add(match.index, 'javascript: URL', whole);
+    if (/(^|[\s/"'])srcdoc\s*=/i.test(attributes)) add(match.index, 'srcdoc', whole);
+    if (name.toLowerCase() !== 'script') continue;
+    const src = /(^|[\s/"'])src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(attributes);
+    if (!src) add(match.index, 'script without src', whole);
+    else if (/^\s*([a-z][a-z0-9+.-]*:|[/\\]{2})/i.test(src[2] ?? src[3] ?? src[4])) add(match.index, 'script from outside the site', whole);
+    if (close === '') continue;
+    const rest = blanked.slice(match.index + whole.length);
+    const end = rest.search(/<\/script/i);
+    const body = end < 0 ? rest : rest.slice(0, end);
+    if (body.trim() !== '') add(match.index, 'inline script body', whole + body.trim());
   }
   return violations;
 }

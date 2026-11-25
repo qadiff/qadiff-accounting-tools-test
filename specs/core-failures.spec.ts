@@ -1,5 +1,5 @@
-import { expect, test, type APIRequestContext } from '@playwright/test';
-import { readFailureHostLog, withRejected } from '../support/fake-core-switches.js';
+import { expect, test, type APIRequestContext, type APIResponse } from '@playwright/test';
+import { clearSwitches, readFailureHostLog, withRejected } from '../support/fake-core-switches.js';
 
 // These tests run against a second web host whose Core is support/fake-core.mjs (see the README), with a 2 s Core timeout.
 const lessonId = 'credit-sale';
@@ -40,22 +40,29 @@ test('Coreが符号付きで入力を拒否すると422 CORE_REJECTEDにそのco
   await expectHostRecovered(request);
 });
 
+test.afterEach(clearSwitches);
+
 // Core rejecting the app's own lesson data is a defect of the lesson, not of the learner's input: 503, never 422,
-// with Core's message in the host's log so the defect can be found. Both results are cached per lesson only after a
-// success, so the same request must succeed once the switch is off. This server's first request for each of these
-// lessons is the rejected one, so nothing is cached beforehand.
-async function expectLessonDataLogged(code: string) {
-  await expect.poll(readFailureHostLog).toContain(`Accounting Core rejected lesson data: ${code}:simulated rejection`);
+// without Core's code or message in the response but with the message in the host's log, so the defect can be
+// found. Both results are cached per lesson only after a success, so the same request must succeed once the switch
+// is off; this host's first request for each of these lessons is the rejected one, so nothing is cached before it.
+async function expectLessonDataRejected(operation: string, code: string, send: () => Promise<APIResponse>) {
+  const logStart = readFailureHostLog().length;
+  const rejected = await withRejected(operation, send, code);
+  expect(rejected.status(), 'the lesson must not be cached on this host yet').toBe(503);
+  const text = await rejected.text();
+  const body = JSON.parse(text);
+  expect(body).toMatchObject({ code: 'CORE_UNAVAILABLE' });
+  expect(body).not.toHaveProperty('coreCode');
+  expect(text).not.toContain(code);
+  expect(text).not.toContain('simulated rejection');
+  await expect.poll(() => readFailureHostLog().slice(logStart))
+    .toContain(`Accounting Core rejected lesson data: ${code}:simulated rejection`);
 }
 
 test('損益分岐点の表をCoreが拒否すると503 CORE_UNAVAILABLEを返し、失敗を覚えずに次は200を返す', async ({ request }) => {
   const url = '/api/lessons/g2i-cvp-chart/break-even';
-  const rejected = await withRejected('calculateCostVolumeProfit', () => request.get(url), 'BREAK_EVEN_CHECK');
-  expect(rejected.status()).toBe(503);
-  const body = await rejected.json();
-  expect(body).toMatchObject({ code: 'CORE_UNAVAILABLE' });
-  expect(body).not.toHaveProperty('coreCode');
-  await expectLessonDataLogged('BREAK_EVEN_CHECK');
+  await expectLessonDataRejected('calculateCostVolumeProfit', 'BREAK_EVEN_CHECK', () => request.get(url));
 
   const recovered = await request.get(url);
   expect(recovered.status()).toBe(200);
@@ -66,12 +73,7 @@ test('損益分岐点の表をCoreが拒否すると503 CORE_UNAVAILABLEを返�
 test('計算式の答えをCoreが拒否すると503 CORE_UNAVAILABLEを返し、失敗を覚えずに次は200を返す', async ({ request }) => {
   const url = '/api/lessons/g3-basic-equation/answers';
   const data = { answers: { equity: '141000' } };
-  const rejected = await withRejected('calculateExpressions', () => request.post(url, { data }), 'FORMULA_CHECK');
-  expect(rejected.status()).toBe(503);
-  const body = await rejected.json();
-  expect(body).toMatchObject({ code: 'CORE_UNAVAILABLE' });
-  expect(body).not.toHaveProperty('coreCode');
-  await expectLessonDataLogged('FORMULA_CHECK');
+  await expectLessonDataRejected('calculateExpressions', 'FORMULA_CHECK', () => request.post(url, { data }));
 
   const recovered = await request.post(url, { data });
   expect(recovered.status()).toBe(200);

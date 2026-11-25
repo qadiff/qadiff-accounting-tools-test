@@ -29,8 +29,12 @@ async function run(command, args, options, logFile) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: logFile ? ['inherit', 'pipe', 'pipe'] : 'inherit', ...options });
     if (logFile) {
-      const log = createWriteStream(logFile, { flags: 'a' });
+      // Losing the copy, or Playwright closing its pipe first during shutdown, must not stop this script before it
+      // cleans up.
+      const ignore = () => {};
+      const log = createWriteStream(logFile, { flags: 'a' }).on('error', ignore);
       for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
+        to.on('error', ignore);
         from.on('data', chunk => { to.write(chunk); log.write(chunk); });
       }
       child.once('close', () => log.end());

@@ -1,37 +1,49 @@
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// The directory of the failure web host (env FAKE_CORE_SWITCHES). A file named `reject-<operation>` there makes the
-// fake Core (support/fake-core.mjs) reject every request of that operation, and `web.log` holds the host's output.
-export function switchDirectory(failurePort: number): string {
-  return join(tmpdir(), `accounting-e2e-fake-core-${failurePort}`);
+// The failure web host's directory (env FAKE_CORE_SWITCHES). A file named `reject-<operation>` there makes the fake
+// Core (support/fake-core.mjs) reject every request of that operation on that host, and `web.log` holds the host's
+// output.
+
+// For playwright.config.ts. Playwright loads the config in the main process and again in every worker; only the
+// main process, which has no directory yet, creates a fresh one and removes it when the run ends. The workers
+// inherit the variable.
+export function failureDirectory(): string {
+  if (!process.env.FAKE_CORE_SWITCHES) {
+    const directory = mkdtempSync(join(tmpdir(), 'accounting-e2e-fake-core-'));
+    process.env.FAKE_CORE_SWITCHES = directory;
+    process.on('exit', () => rmSync(directory, { recursive: true, force: true }));
+  }
+  return process.env.FAKE_CORE_SWITCHES;
 }
 
-// Creates the directory if needed and removes switches left behind by an earlier run.
-export function resetSwitchDirectory(directory: string): void {
-  mkdirSync(directory, { recursive: true });
-  for (const name of readdirSync(directory)) rmSync(join(directory, name), { force: true, recursive: true });
-}
-
-// The config sets FAKE_CORE_SWITCHES in the test process too, so the spec and the web server agree on the directory.
 function currentDirectory(): string {
   const directory = process.env.FAKE_CORE_SWITCHES;
   if (!directory) throw new Error('FAKE_CORE_SWITCHES is not set; run through playwright.config.ts.');
   return directory;
 }
 
+const switchName = /^reject-[A-Za-z][A-Za-z0-9]*$/;
+
 // Runs the action while the fake Core rejects `operation` (with `code` as the first line of the switch file, if given),
-// and always switches it off again.
+// and switches it off again. A test that times out inside the action relies on clearSwitches in afterEach instead.
 export async function withRejected<T>(operation: string, action: () => Promise<T>, code = ''): Promise<T> {
-  if (!/^[A-Za-z][A-Za-z0-9]*$/.test(operation)) throw new Error(`Invalid operation name: ${operation}`);
-  const file = join(currentDirectory(), `reject-${operation}`);
+  const name = `reject-${operation}`;
+  if (!switchName.test(name)) throw new Error(`Invalid operation name: ${operation}`);
+  const file = join(currentDirectory(), name);
   writeFileSync(file, code);
   try {
     return await action();
   } finally {
     rmSync(file, { force: true });
   }
+}
+
+// Removes every switch. Playwright runs afterEach hooks even after a test timeout.
+export function clearSwitches(): void {
+  const directory = currentDirectory();
+  for (const name of readdirSync(directory)) if (switchName.test(name)) rmSync(join(directory, name), { force: true });
 }
 
 export function failureHostLog(directory = currentDirectory()): string {
