@@ -30,12 +30,15 @@ async function run(command, args, options, logFile) {
     const child = spawn(command, args, { stdio: logFile ? ['inherit', 'pipe', 'pipe'] : 'inherit', ...options });
     if (logFile) {
       // Losing the copy, or Playwright closing its pipe first during shutdown, must not stop this script before it
-      // cleans up.
-      const ignore = () => {};
-      const log = createWriteStream(logFile, { flags: 'a' }).on('error', ignore);
+      // cleans up; a lost copy is reported once.
+      const log = createWriteStream(logFile, { flags: 'a' })
+        .on('error', error => console.error(`start-web: cannot copy the host output to ${logFile}: ${error.message}`));
       for (const [from, to] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
-        to.on('error', ignore);
-        from.on('data', chunk => { to.write(chunk); log.write(chunk); });
+        to.on('error', () => {});
+        from.on('data', chunk => {
+          to.write(chunk);
+          if (!log.destroyed) log.write(chunk);
+        });
       }
       child.once('close', () => log.end());
     }

@@ -4,9 +4,10 @@
 
 - 2台目の Web 用のディレクトリは、ポートごとの固定のパスをやめ、実行ごとに `mkdtemp` で作って実行の終わりに削除する。作るのは環境変数 `FAKE_CORE_SWITCHES` がまだない主プロセスだけで、ワーカーは受け継ぐ。共有の `/tmp` で他人のディレクトリと衝突せず、設定を読み直しても使用中のスイッチやログを消さない。
 - スイッチは `afterEach` でもすべて消す（時間切れのテストが残さない）。教材データの拒否のテストは、要求の前のログの長さを覚えて新しいログ行だけを調べ、503の応答に Core の符号とメッセージが含まれないことも確かめる。教材の結果は最初の成功で覚えられるので、このプロジェクトは `retries: 0` にした。
-- `support/start-web.mjs` は、ログファイルや Playwright への出力の書き込みに失敗しても止まらない（後片付けを飛ばさない）。
+- `support/start-web.mjs` は、ログファイルや Playwright への出力の書き込みに失敗しても止まらない（後片付けを飛ばさない）。ログへの書き込みの失敗は一度だけ表示する。
+- 実行の終わりのディレクトリの削除は、失敗しても無視する（Windows で `web.log` を開いたままのホストに備える）。外から指定した `FAKE_CORE_SWITCHES` は、なければ作り、削除しない。spec はファイルの最初にもスイッチを消し、`--fully-parallel` でも宣言順に動く（`mode: 'default'`）。
 - 算術ガード：`eval`・`Function`・`WebAssembly`・型付き配列と、`window['parseInt']` のような文字列のキーを報告する。`import` と `export … from`、動的な `import()` は、`./`・`../`・`/` で始まる文字列リテラル以外を報告する。
-- HTML の検査は、引用符の中を飛ばす緩いタグの走査に変え、`<img/onerror=…>` や引用符の直後の `onclick=`、`javascript:`、`srcdoc`、外部サイトや `//` から読む `<script>`、閉じていないタグを報告する。SVG・XHTML・`.htm` も検査し、`wwwroot` にある不明な種類のファイル（既知の無害な拡張子以外）はテストを失敗させる。
+- HTML の検査は、引用符の中を飛ばす緩いタグの走査に変え、`<img/onerror=…>` や引用符の直後の `onclick=`、`javascript:`、`srcdoc`、`<base>`、外部サイトや `//` から読む `<script>`、閉じていないタグを報告する。`<script>` の `src` は本物の属性から読み、バックスラッシュ・タブ・改行・文字参照（`&`）を含むものも報告する。`<!-->` は空のコメントとして扱う。モジュールの指定子もバックスラッシュ・タブ・改行を含めば報告し、`importScripts` と `DataView` も禁止する。SVG・XHTML・`.htm` も検査し、`wwwroot` にある不明な種類のファイル（既知の無害な拡張子以外）はテストを失敗させる。
 
 ## 2026-11-25 ブラウザー算術ガードの抜け穴の修正
 
@@ -20,7 +21,7 @@
 ## 2026-11-25 Coreの拒否経路の検証
 
 - `support/fake-core.mjs` に、要求文中の印 `core-reject-uncoded`（符号なしの拒否）と `core-reject-coded`（`SIMULATED_CODE:secret detail`）を追加する。環境変数 `FAKE_CORE_SWITCHES` のディレクトリに `reject-<operation>` があると、その操作を `<1行目、空なら SIMULATED_REJECTION>:simulated rejection` で拒否する。教材データだけの要求には印を入れられないため、スイッチを使う。
-- `playwright.config.ts` は2台目の Web のポートごとに `os.tmpdir()` 下のスイッチ用ディレクトリを作り、起動時に前回の残りを消して `FAKE_CORE_SWITCHES` に渡す。設定ファイルは各ワーカーでも読み込まれるので、消すのは主プロセスだけにする。パスの算出とスイッチの出し入れ（`withRejected`）は `support/fake-core-switches.ts` にまとめ、設定と spec の両方が使う。
+- （ポートごとのディレクトリは、上の「失敗系テストと算術ガードのレビュー指摘の修正」で実行ごとのディレクトリに置き換えた）`playwright.config.ts` は2台目の Web のポートごとに `os.tmpdir()` 下のスイッチ用ディレクトリを作り、起動時に前回の残りを消して `FAKE_CORE_SWITCHES` に渡す。設定ファイルは各ワーカーでも読み込まれるので、消すのは主プロセスだけにする。パスの算出とスイッチの出し入れ（`withRejected`）は `support/fake-core-switches.ts` にまとめ、設定と spec の両方が使う。
 - `support/start-web.mjs` は、環境変数 `ACCOUNTING_E2E_LOG` があれば Web の出力をそのファイルにも書く。2台目の Web は同じディレクトリの `web.log` に書き、教材データの拒否のテストは、Core のメッセージがログに残ることも確認する。
 - `specs/core-failures.spec.ts` に4件を追加する。損益分岐点の表と計算式の答えを Core が拒否すると、422ではなく503 `CORE_UNAVAILABLE`（`coreCode` なし）になり、Web のログに Core のメッセージが残り、スイッチを外した次の要求は200になる（失敗が `SingleFlight` に残らない）。符号なしの入力拒否は422 `CORE_REJECTED` の `coreCode: UNKNOWN`、符号付きは `coreCode: SIMULATED_CODE` で、Core の詳細文は応答に含まれない。
 - C# の `OnLessonData` の削除、`UNKNOWN` への置き換えの削除、`SingleFlight` の失敗の除去の停止、詳細文の漏えい、教材データの拒否のログ行の削除で、各テストが失敗することを一時的な変更で確認した（変更は元に戻した）。

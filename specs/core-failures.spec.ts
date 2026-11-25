@@ -2,6 +2,13 @@ import { expect, test, type APIRequestContext, type APIResponse } from '@playwri
 import { clearSwitches, readFailureHostLog, withRejected } from '../support/fake-core-switches.js';
 
 // These tests run against a second web host whose Core is support/fake-core.mjs (see the README), with a 2 s Core timeout.
+// They run in declaration order in one worker even with --fully-parallel, because the lesson-data tests need this
+// host's first request for their lessons. Switches are cleared before the file and after every test, including one
+// that timed out.
+test.describe.configure({ mode: 'default' });
+test.beforeAll(clearSwitches);
+test.afterEach(clearSwitches);
+
 const lessonId = 'credit-sale';
 
 function calculate(request: APIRequestContext, entryId: string) {
@@ -39,8 +46,6 @@ test('Coreが符号付きで入力を拒否すると422 CORE_REJECTEDにそのco
   expect(text).not.toContain('secret detail');
   await expectHostRecovered(request);
 });
-
-test.afterEach(clearSwitches);
 
 // Core rejecting the app's own lesson data is a defect of the lesson, not of the learner's input: 503, never 422,
 // without Core's code or message in the response but with the message in the host's log, so the defect can be

@@ -6,11 +6,13 @@ const { SyntaxKind: K } = ts;
 
 const numberConversions = new Set(['Number', 'parseInt', 'parseFloat', 'BigInt']);
 // Names that convert values or run code from text: reported as identifiers and as string keys in element access.
-const bannedName = name => numberConversions.has(name) || name === 'eval' || name === 'Function' || name === 'WebAssembly'
+const bannedName = name => numberConversions.has(name) || ['eval', 'Function', 'WebAssembly', 'DataView', 'importScripts'].includes(name)
   || /^(Big)?(Int|Uint|Float)\d+(Clamped)?Array$/.test(name);
+// Browsers read \ as / and drop tabs and newlines in URLs, so "/\host" or "/<tab>/host" would leave the site.
+const leavesSite = url => /[\\\t\r\n]/.test(url);
 // A module specifier is local only when it is a string literal starting with ./ ../ or a single /.
 const localSpecifier = node => node !== undefined && (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
-  && /^(\.\/|\.\.\/|\/(?!\/))/.test(node.text);
+  && /^(\.\/|\.\.\/|\/(?!\/))/.test(node.text) && !leavesSite(node.text);
 const arithmeticOperators = new Set([K.MinusToken, K.AsteriskToken, K.SlashToken, K.PercentToken, K.AsteriskAsteriskToken,
   K.BarToken, K.AmpersandToken, K.CaretToken, K.LessThanLessThanToken, K.GreaterThanGreaterThanToken,
   K.GreaterThanGreaterThanGreaterThanToken]);
@@ -118,12 +120,14 @@ export function checkSource(text, config, fileName = 'snippet.js') {
 // Checks an HTML file with regular expressions (not a parser). Comments are blanked first (newlines kept). Every tag
 // is matched with quoted attribute values skipped, so a quoted '>' or '<script>' inside a value is not a tag end or
 // a script. Reported: a tag with no closing '>'; an on<name>= attribute (also after '/' or a closing quote);
-// "javascript:" anywhere in a tag; a srcdoc attribute; a <script> without a same-site src (a scheme such as https:
-// or data:, or a protocol-relative //, is rejected) or with a body that is not whitespace. A data block such as
-// <script type="application/json"> or an import map therefore counts as an inline body: that is intended.
+// "javascript:" anywhere in a tag; a srcdoc attribute; a <base> element; a <script> without a same-site src (a
+// scheme such as https: or data:, a protocol-relative //, a backslash, tab or newline, or any '&' entity is
+// rejected) or with a body that is not whitespace. A data block such as <script type="application/json"> or an
+// import map therefore counts as an inline body: that is intended. Entities are not decoded elsewhere.
 export function checkHtml(text, fileName = 'snippet.html') {
   const violations = [];
-  const blanked = text.replace(/<!--[\s\S]*?-->/g, m => m.replace(/[^\n]/g, ' '));
+  // <!--> and <!---> are complete (empty) comments in HTML.
+  const blanked = text.replace(/<!--(?:>|->|[\s\S]*?-->)/g, m => m.replace(/[^\n]/g, ' '));
   const add = (index, reason, snippet) => violations.push(
     `${fileName}:${blanked.slice(0, index).split('\n').length} ${reason}: ${snippet.split('\n')[0].slice(0, 80)}`);
   for (const match of blanked.matchAll(/<([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)(>?)/g)) {
@@ -132,10 +136,17 @@ export function checkHtml(text, fileName = 'snippet.html') {
     if (/(^|[\s/"'])on[a-z]+\s*=/i.test(attributes)) add(match.index, 'inline event handler', whole);
     if (/javascript:/i.test(attributes)) add(match.index, 'javascript: URL', whole);
     if (/(^|[\s/"'])srcdoc\s*=/i.test(attributes)) add(match.index, 'srcdoc', whole);
+    if (name.toLowerCase() === 'base') add(match.index, 'base element', whole);
     if (name.toLowerCase() !== 'script') continue;
-    const src = /(^|[\s/"'])src\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i.exec(attributes);
+    // The first real src attribute, so a value that only contains 'src=' is not taken for it.
+    const src = [...attributes.matchAll(/([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g)]
+      .find(attribute => attribute[1].toLowerCase() === 'src');
+    const url = src && (src[2] ?? src[3] ?? src[4] ?? '');
     if (!src) add(match.index, 'script without src', whole);
-    else if (/^\s*([a-z][a-z0-9+.-]*:|[/\\]{2})/i.test(src[2] ?? src[3] ?? src[4])) add(match.index, 'script from outside the site', whole);
+    // An entity could spell a scheme or //, so a script src may not contain one at all.
+    else if (/^\s*([a-z][a-z0-9+.-]*:|[/\\]{2})/i.test(url) || leavesSite(url) || url.includes('&')) {
+      add(match.index, 'script from outside the site', whole);
+    }
     if (close === '') continue;
     const rest = blanked.slice(match.index + whole.length);
     const end = rest.search(/<\/script/i);

@@ -13,7 +13,8 @@ import { checkHtml, checkSource } from '../support/browser-arithmetic-check.mjs'
 // (support/browser-arithmetic-check.mjs), so comments never matter and string contents matter only as element-access
 // keys and module specifiers. Outside the pixelFunctions
 // entries ('<file>:<function>', only cvp.js:draw; the file name is part of the match) it reports
-//  - the identifiers Number, parseInt, parseFloat, BigInt, eval, Function, WebAssembly and the typed arrays
+//  - the identifiers Number, parseInt, parseFloat, BigInt, eval, Function, WebAssembly, DataView, importScripts and
+//    the typed arrays
 //    (Int8Array ... Float64Array, BigInt64Array, Uint8ClampedArray, ...), as an identifier, or as a string key in
 //    element access (window['parseInt'], globalThis["Number"]); called, aliased, passed as a value, or as a member
 //    such as window.parseInt or Number.parseFloat. The one exception is the object of Number.isInteger, which only
@@ -22,7 +23,8 @@ import { checkHtml, checkSource } from '../support/browser-arithmetic-check.mjs'
 //    window.Math.round) and Math as a string key (window["Math"]), except as the object of an upper-case constant
 //    such as Math.PI;
 //  - an import or export-from declaration, and a dynamic import(...) call, unless the specifier is a string literal
-//    starting with "./", "../" or a single "/" (a bare name, a URL, "//host" and a non-literal argument are reported);
+//    starting with "./", "../" or a single "/" and holding no backslash, tab or newline (a bare name, a URL, "//host",
+//    "/\\host" and a non-literal argument are reported);
 //  - unary + on a non-literal;
 //  - arithmetic: binary - * / % ** and | & ^ << >> >>>, unary - and ~, ++ and --, and the compound assignments of
 //    these, unless every operand is "positional": a numeric literal, a `.length`, a bare identifier in
@@ -47,8 +49,13 @@ import { checkHtml, checkSource } from '../support/browser-arithmetic-check.mjs'
 //    building.
 //  - Nothing inside cvp.js draw is checked, so a calculation there is invisible.
 //  - Comparisons, and passing amounts to library functions or to the server, are not looked at.
-//  - Names built at run time (window['parse' + 'Int'], a string argument to setTimeout or setInterval) are not
-//    detected; only literal string keys are.
+//  - Names built at run time (window['parse' + 'Int'], a template with substitutions, a string argument to setTimeout
+//    or setInterval) are not detected; only literal string keys are. A property key or parameter that happens to
+//    use a banned name is reported too.
+//  - Network requests and workers are not followed: fetch or XMLHttpRequest to another site, and new Worker(url),
+//    are not looked at. ArrayBuffer is allowed; DataView and the typed arrays are not.
+//  - HTML entities are decoded nowhere: an attribute that spells javascript: or // with entities passes, except in a
+//    <script> src, where any '&' is reported.
 //  - The HTML check is regex-based, not a parser: it interprets only tags and comments (not CDATA or processing
 //    instructions), and an attribute value that merely looks like an attribute (title="a onx=b") may be reported.
 //  - Code outside wwwroot is not scanned, and neither are the inert file types (a .json or .css file is not read).
@@ -154,6 +161,9 @@ test('the checker reports accounting arithmetic', () => {
     "import { x } from 'decimal.js';",
     "import { x } from '//cdn.example/x.js';",
     "export * from 'lib';",
+    "import x from '/\\\\evil.com/x.js';", // a browser reads \ as /
+    'importScripts("x.js");',
+    'const view = new DataView(buffer);',
   ]) assert.equal(check(code).length > 0, true, code);
   assert.equal(check('function draw(row) { return row.amount * 2; }', 'books.js').length > 0, true, 'draw in books.js');
   assert.match(check('const a = Math.round(value);')[0], /Math\.round\(value\)/);
@@ -199,6 +209,11 @@ test('the HTML check reports inline scripts and event handlers', () => {
     '<script type="application/json">{"a":1}</script>',
     '<script src="a.js"',
     '<img src="a.png"',
+    '<!--><script>let a = 1</script>', // <!--> is a complete empty comment
+    '<script data-x=\' src="ok.js"\' src="https://cdn.example/x.js"></script>',
+    '<script src="&#x2f;&#x2f;cdn.example/x.js"></script>',
+    '<script src="/\t/cdn.example/x.js"></script>',
+    '<base href="https://cdn.example/">',
   ]) assert.equal(checkHtml(html).length > 0, true, html);
   for (const html of [
     '<script type="module" src="/app.js"></script>',
@@ -206,6 +221,7 @@ test('the HTML check reports inline scripts and event handlers', () => {
     '<a title="<script>">x</a>',
     '<a title="a > b" href="/x">x</a>',
     '<p>a < b</p>',
+    '<!---><p>x</p>',
   ]) assert.deepEqual(checkHtml(html), [], html);
   assert.match(checkHtml('<p>\n<button onclick="go()">')[0], /^snippet\.html:2 inline event handler: /);
 });

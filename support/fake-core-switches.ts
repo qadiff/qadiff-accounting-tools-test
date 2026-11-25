@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -8,13 +8,20 @@ import { join } from 'node:path';
 
 // For playwright.config.ts. Playwright loads the config in the main process and again in every worker; only the
 // main process, which has no directory yet, creates a fresh one and removes it when the run ends. The workers
-// inherit the variable.
+// inherit the variable. A directory set from outside is created if missing and never removed.
 export function failureDirectory(): string {
   if (!process.env.FAKE_CORE_SWITCHES) {
     const directory = mkdtempSync(join(tmpdir(), 'accounting-e2e-fake-core-'));
     process.env.FAKE_CORE_SWITCHES = directory;
-    process.on('exit', () => rmSync(directory, { recursive: true, force: true }));
+    process.on('exit', () => {
+      try {
+        rmSync(directory, { recursive: true, force: true });
+      } catch {
+        // Best effort: on Windows a host that outlives the run can still hold web.log open.
+      }
+    });
   }
+  mkdirSync(process.env.FAKE_CORE_SWITCHES, { recursive: true });
   return process.env.FAKE_CORE_SWITCHES;
 }
 
