@@ -69,8 +69,8 @@ const config = {
     'page', 'pageSize', // catalog pagination: page number and rows per page (catalog.js)
     'position', // row position within the catalog (catalog.js)
     'start', // first row of the shown catalog page (catalog.js)
-    'scale', // number of decimal digits of a decimal string (rounding-ui.js)
-    'digits', // the digit part of a decimal string, used as a position (rounding-ui.js)
+    'scale', // number of decimal digits of a decimal string (dom.js decimalText)
+    'digits', // the rounding scale in digits (settings.js) and the digit part of a decimal string (dom.js decimalText)
     'nextId', // counter that numbers manual journal entries (journal.js)
   ]),
   // Property paths (whole text) that are counters or positions. Never amounts. `.length` is always positional.

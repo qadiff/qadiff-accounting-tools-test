@@ -77,7 +77,7 @@ test('edits a fixed asset disposal and sees an updated loss and control balances
   await expect(page.getByRole('table', { name: '資産別残高' }).getByRole('row', { name: /MACHINE-A/ }))
     .toContainText('処分済');
   await expect(page.getByRole('table', { name: '資産の取引履歴' }).getByRole('row', { name: /T-004/ }).getByRole('cell'))
-    .toHaveText(['T-004', '2026-04-30', '売却・除却', 'MACHINE-A', '—', '110,000', '40,000', '60,000', '−10,000', '0']);
+    .toHaveText(['T-004', '2026-04-30', '売却・除却', 'MACHINE-A', '—', '110,000', '40,000', '60,000', '-10,000', '0']);
   await expect(page.getByRole('table', { name: '統制勘定の照合' }).getByRole('row', { name: /固定資産取得原価/ }).getByRole('cell'))
     .toHaveText(['固定資産取得原価', '75,000', '75,000', '0', '一致', '75,000', '0', '一致']);
 });

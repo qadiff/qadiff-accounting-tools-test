@@ -17,10 +17,10 @@ test('仕訳の借方・貸方の合計をCoreが計算し、貸借の一致を�
     { entry: 'balanced', debit: '1000', credit: '1000', balanced: true },
     { entry: 'draft', debit: '9007199254740993', credit: '40', balanced: false },
     { entry: 'split', debit: '100', credit: '100', balanced: true },
-  ] });
+  ], incomplete: [] });
 });
 
-test('未完成の明細は合計から除き、未知の科目やレッスンは拒否する', async ({ request }) => {
+test('未完成の仕訳は合計せず incomplete に挙げ、未知の科目やレッスンは拒否する', async ({ request }) => {
   const partial = await request.post('/api/journal/totals', totalsFor([
     { id: 'partial', memo: '', lines: [
       line('cash', 'debit', '500'), line('', 'credit', '500'), line('sales', 'credit', ''), line('sales', 'credit', '0'),
@@ -28,9 +28,8 @@ test('未完成の明細は合計から除き、未知の科目やレッスン�
     { id: 'empty', memo: '', lines: [line('', 'debit', '1')] },
   ]));
   expect(partial.status()).toBe(200);
-  expect(await partial.json()).toEqual({ totals: [
-    { entry: 'partial', debit: '500', credit: '0', balanced: false },
-  ] });
+  // An entry with any unusable line is not totalled; it is listed as incomplete instead.
+  expect(await partial.json()).toEqual({ totals: [], incomplete: ['partial', 'empty'] });
 
   const unknownAccount = await request.post('/api/journal/totals', totalsFor([
     { id: 'bad', memo: '', lines: [line('no-such-account', 'debit', '1')] },

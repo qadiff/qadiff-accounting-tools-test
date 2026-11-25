@@ -73,6 +73,7 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
   const downloaded = JSON.parse(await readFile(await download.path(), 'utf8'));
   expect(downloaded).toMatchObject({
     period: 1,
+    numberCulture: 'ja-JP',
     input: { lessonId, opening: expect.arrayContaining([{ account: 'retained', side: 'credit', amount: '6000' }]) },
   });
   expect(downloaded.input.entries).toHaveLength(4);
