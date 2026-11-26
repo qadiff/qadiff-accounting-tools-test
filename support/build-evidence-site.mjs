@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { basename, delimiter, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { findLake } from './lake.mjs';
@@ -34,8 +34,8 @@ function run(command, args, options, captureOutput = false) {
 
 function runCoreChecks(leanToolchain) {
   const lake = findLake();
-  // check_proofs.py runs `lake` by name, so the lake found here must be first on PATH for every check.
-  const env = { ...process.env, ELAN_TOOLCHAIN: leanToolchain, PATH: [dirname(lake), process.env.PATH].filter(Boolean).join(delimiter) };
+  // check_proofs.py reads LAKE, so every check runs the lake found here.
+  const env = { ...process.env, ELAN_TOOLCHAIN: leanToolchain, LAKE: lake };
   const options = { cwd: repositories.core, env };
   const pinnedVersion = /:v([0-9][^\s]*)$/.exec(leanToolchain)?.[1];
   const checks = [

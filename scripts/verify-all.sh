@@ -15,9 +15,8 @@ if [ ! -x "$lake" ] || [ -d "$lake" ]; then
   echo "verify-all: lake not found: put lake on PATH, install elan in ~/.elan, or set LAKE to its path." >&2
   exit 1
 fi
-# Core's proof audit runs `lake` by name, so the toolchain found here must also be on PATH.
-PATH="$(dirname "$lake"):$PATH"
-export PATH
+# Every step uses this lake: Core's proof audit and start-web.mjs read LAKE.
+export LAKE="$lake"
 python=${PYTHON:-python3}
 binary="$core/.lake/build/bin/accounting-core"
 

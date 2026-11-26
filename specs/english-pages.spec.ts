@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
   anyJapanese, compareTranslated, japanese, japaneseOnPage, openAllDetails, watchPageErrors,
@@ -169,43 +170,59 @@ test.describe('the API in English', () => {
   });
 });
 
+type Option = { ja: string; en: string };
+type Lesson = { id: string; questions: { id: string; options?: string[] }[] };
+// Representative choice questions from every pack, each with its correct answer and the most confusable wrong
+// option. The English is fixed by hand after checking its meaning against the Japanese: grading reads the same
+// dictionary as the page, so only fixed English catches a translation that changes or swaps them.
+const englishAnswers: { lesson: string; question: string; correct: Option; wrong: Option }[] =
+  JSON.parse(readFileSync(new URL('../fixtures/english-answers.json', import.meta.url), 'utf8'));
+
 test.describe('grading in English', () => {
-  const lessonId = 'g3-basic-equation';
-  const grade = async (request: APIRequestContext, language: 'ja' | 'en', answers: object) => {
+  const [elements] = englishAnswers;
+  const grade = async (request: APIRequestContext, language: 'ja' | 'en', answers: object, lessonId = elements.lesson) => {
     const response = await request.post(`/api/lessons/${lessonId}/answers`, { ...languageHeader(language), data: { answers } });
     expect(response.status()).toBe(200);
     return (await response.json()).answers as { id: string; correct: boolean; answer: string; explanation: string }[];
   };
-  const questionsOf = async (request: APIRequestContext, language: 'ja' | 'en') => {
-    const lessons = await (await request.get('/api/lessons', languageHeader(language))).json();
-    return lessons.find((lesson: { id: string }) => lesson.id === lessonId).questions as
-      { id: string; options?: string[]; unit?: string }[];
-  };
+  const lessonsIn = async (request: APIRequestContext, language: 'ja' | 'en') =>
+    (await (await request.get('/api/lessons', languageHeader(language))).json()) as Lesson[];
+  const optionsOf = (lessons: Lesson[], lessonId: string, questionId: string) =>
+    lessons.find(lesson => lesson.id === lessonId)!.questions.find(question => question.id === questionId)!.options!;
+
+  test('representative choice answers keep their fixed English', async ({ request }) => {
+    const [ja, en] = await Promise.all([lessonsIn(request, 'ja'), lessonsIn(request, 'en')]);
+    for (const { lesson, question, correct, wrong } of englishAnswers) {
+      const name = `${lesson}/${question}`;
+      const [jaOptions, enOptions] = [ja, en].map(lessons => optionsOf(lessons, lesson, question));
+      // Soft, so one run lists every entry that a translation broke. The English page shows each fixed text where
+      // the Japanese page shows the text it translates.
+      expect.soft(jaOptions, `${name}: the Japanese options`).toEqual(expect.arrayContaining([correct.ja, wrong.ja]));
+      expect.soft([correct, wrong].map(option => enOptions[jaOptions.indexOf(option.ja)]), name).toEqual([correct.en, wrong.en]);
+      for (const [answer, isCorrect] of [[correct.en, true], [wrong.en, false]] as const) {
+        const [graded] = await grade(request, 'en', { [question]: answer }, lesson);
+        expect.soft(graded, `${name}: ${answer}`).toMatchObject({ id: question, correct: isCorrect, answer: correct.en });
+      }
+    }
+  });
 
   test('a choice answer is graded in either language and explained in the requested one', async ({ request }) => {
-    const [jaQuestions, enQuestions] = [await questionsOf(request, 'ja'), await questionsOf(request, 'en')];
-    const jaOptions = jaQuestions.find(question => question.id === 'elements')!.options!;
-    const enOptions = enQuestions.find(question => question.id === 'elements')!.options!;
-    // The expected answer is what the host returns for any wrong answer.
-    const [probe] = await grade(request, 'en', { elements: enOptions[2] });
-    const expected = probe.answer;
-    expect(enOptions).toContain(expected);
-    const index = enOptions.indexOf(expected);
-    const [right] = await grade(request, 'en', { elements: enOptions[index] });
-    expect(right).toMatchObject({ id: 'elements', correct: true, answer: expected });
+    const { question, correct, wrong } = elements;
+    const [right] = await grade(request, 'en', { [question]: correct.en });
+    expect(right).toMatchObject({ id: question, correct: true, answer: correct.en });
     expect(right.explanation).not.toMatch(japanese);
     expect(right.explanation).not.toBe('');
     // A page that another tab switched to Japanese still submits its own options: both languages are accepted.
-    const [japaneseOption] = await grade(request, 'en', { elements: jaOptions[index] });
-    expect(japaneseOption).toMatchObject({ correct: true, answer: expected });
+    const [japaneseOption] = await grade(request, 'en', { [question]: correct.ja });
+    expect(japaneseOption).toMatchObject({ correct: true, answer: correct.en });
     expect(japaneseOption.explanation).not.toMatch(japanese);
-    const [wrongInJapanese] = await grade(request, 'en', { elements: jaOptions[(index + 1) % jaOptions.length] });
+    const [wrongInJapanese] = await grade(request, 'en', { [question]: wrong.ja });
     expect(wrongInJapanese.correct).toBe(false);
-    const [inJapanese] = await grade(request, 'ja', { elements: jaOptions[index] });
-    expect(inJapanese).toMatchObject({ correct: true, answer: jaOptions[index] });
+    const [inJapanese] = await grade(request, 'ja', { [question]: correct.ja });
+    expect(inJapanese).toMatchObject({ correct: true, answer: correct.ja });
     expect(inJapanese.explanation).toMatch(japanese);
-    const [englishInJapanese] = await grade(request, 'ja', { elements: enOptions[index] });
-    expect(englishInJapanese).toMatchObject({ correct: true, answer: jaOptions[index] });
+    const [englishInJapanese] = await grade(request, 'ja', { [question]: correct.en });
+    expect(englishInJapanese).toMatchObject({ correct: true, answer: correct.ja });
   });
 
   test('a numeric answer is graded the same in both languages', async ({ request }) => {
@@ -227,23 +244,24 @@ test.describe('grading in English', () => {
     test.beforeEach(async ({ page, baseURL }) => useLanguage(page, 'en', baseURL!));
 
     test('the worksheet shows the English feedback', async ({ page, request }) => {
-      const enOptions = (await questionsOf(request, 'en')).find(question => question.id === 'elements')!.options!;
-      const [probe] = await grade(request, 'en', { elements: enOptions[2] });
-      await openLessonPage(page, lessonId);
-      const select = page.getByTestId('question-elements');
+      const { lesson, question, correct, wrong } = elements;
+      const enOptions = optionsOf(await lessonsIn(request, 'en'), lesson, question);
+      const [right] = await grade(request, 'en', { [question]: correct.en });
+      await openLessonPage(page, lesson);
+      const select = page.getByTestId(`question-${question}`);
       await expect(select.locator('option')).toHaveText(['Please choose', ...enOptions]);
-      await select.selectOption(probe.answer);
+      await select.selectOption(correct.en);
       await page.getByTestId('check-answers').click();
-      const feedback = page.getByTestId('answer-elements');
+      const feedback = page.getByTestId(`answer-${question}`);
       await expect(feedback).toBeVisible();
       await expect(feedback).toHaveAttribute('data-correct', 'true');
       await expect(feedback.locator('strong')).toHaveText('Correct');
-      await expect(feedback.locator('span')).toHaveText(probe.explanation);
+      await expect(feedback.locator('span')).toHaveText(right.explanation);
       await expect(page.getByTestId('answer-status')).toHaveText('1 of 1 correct');
-      await select.selectOption(enOptions.find(option => option !== probe.answer)!);
+      await select.selectOption(wrong.en);
       await page.getByTestId('check-answers').click();
       await expect(feedback).toHaveAttribute('data-correct', 'false');
-      await expect(feedback.locator('strong')).toHaveText(`Correct answer: ${probe.answer}`);
+      await expect(feedback.locator('strong')).toHaveText(`Correct answer: ${correct.en}`);
     });
   });
 });

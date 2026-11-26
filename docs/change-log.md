@@ -1,5 +1,11 @@
 # 変更履歴
 
+## 2026-11-26 英語の採点に固定の正答を使い、公理検査にも同じ lake を渡す
+
+- `fixtures/english-answers.json`（新規）：選択式の代表例12問（7分野すべて）。それぞれの日本語と英語の正答、紛らわしい誤答を1つ固定した。英語は、日本語と意味が合うことを1問ずつ確かめてから書いた。
+- `specs/english-pages.spec.ts`：英語の採点の期待値を、API が返す正答から固定の正答に替えた。表示と採点は同じ辞書を使うので、以前は正答と誤答の英訳を入れ替えても全テストが通った。新しいテストは代表例ごとに、英語の選択肢が日本語の選択肢と同じ位置にあり、正答が正解、誤答が不正解と採点され、正答として固定の英文が返ることを確かめる。
+- `scripts/verify-all.sh`、`support/build-evidence-site.mjs`：見つけた `lake` を `LAKE` で渡す。Core の `check_proofs.py` が `LAKE` を使うようになったので、PATH の先頭に `lake` の場所を置く処理はやめた。以前は別名のラッパーを `LAKE` に指定すると、公理検査だけが `lake` を名前で探し直した。`lake env` は lean と leanchecker を自分で見つける。
+
 ## 2026-11-26 検証スクリプトの抜けを塞ぐ
 
 - `support/lake.mjs`（新規）、`support/start-web.mjs`、`support/build-evidence-site.mjs`：`lake` の探し方を `LAKE`、PATH、`~/.elan/bin` の順に統一した。`command -v` と同じく実行できるファイルだけを採り、相対パスの `LAKE` は絶対パスにする。見つからなければ対処を示して失敗する。`start-web.mjs` は Core のビルドが必要なときだけ探す。検証サイトの生成は、見つけた `lake` で3つのコマンドを実行し、`check_proofs.py` も含め全検査の `PATH` の先頭にその場所を置く（以前は PATH に `lake` がないと `spawnSync lake ENOENT` で失敗した）。
