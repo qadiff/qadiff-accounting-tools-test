@@ -34,7 +34,7 @@
       "true-cost": "製造に投入したとき"
     },
     "englishAnswers": {
-      "true-cost": "When put into manufacturing"
+      "true-cost": "When they are issued to production"
     }
   },
   "g2i-product-period-cost": {

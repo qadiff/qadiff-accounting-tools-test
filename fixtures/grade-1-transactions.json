@@ -94,7 +94,7 @@
       "cash-flow": "資金移動なし"
     },
     "englishAnswers": {
-      "cash-flow": "No transfer of funds"
+      "cash-flow": "No movement of funds"
     },
     "balances": {
       "trade-note": "0",
@@ -116,7 +116,7 @@
       "secured-borrowing": "債権を元帳に残す"
     },
     "englishAnswers": {
-      "secured-borrowing": "Leave the receivable in the ledger"
+      "secured-borrowing": "Keep the receivable on the books"
     },
     "balances": {
       "trade-receivable": "0",
@@ -293,7 +293,7 @@
       "catch-up": "60000"
     },
     "englishAnswers": {
-      "separate": "Separate contract"
+      "separate": "As a separate contract"
     },
     "balances": {
       "trade-receivable": "25200",
@@ -362,7 +362,7 @@
       "later-reclassification": "対象利払に対応する損益"
     },
     "englishAnswers": {
-      "later-reclassification": "Profit or loss corresponding to the interest payments concerned"
+      "later-reclassification": "Profit or loss corresponding to the hedged interest payments"
     },
     "balances": {
       "derivative-asset": "9000",

@@ -394,7 +394,7 @@
       "transfer": "グループ内振替として純額0円"
     },
     "englishAnswers": {
-      "transfer": "Net 0 yen as an intragroup transfer"
+      "transfer": "Intragroup transfer netting to 0 yen"
     }
   },
   "g1r-segment-reconciliation": {
@@ -442,7 +442,7 @@
     },
     "englishAnswers": {
       "purpose": "Performance from what was provided in the current period, and the resources and obligations remaining at period end",
-      "recognition": "Judgment to record the warranty obligation as a liability in the financial statements"
+      "recognition": "Deciding to record the warranty obligation as a liability in the financial statements"
     }
   }
 }

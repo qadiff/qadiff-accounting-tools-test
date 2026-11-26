@@ -15,7 +15,7 @@
       "balanced": "借方 広告宣伝費6,000円／貸方 現金6,000円"
     },
     "englishAnswers": {
-      "elements": "Assets increase, liabilities decrease, equity decreases, expense arises",
+      "elements": "Assets increase, liabilities decrease, equity decreases, expenses are incurred",
       "classify": "Liabilities, equity, revenue, expenses",
       "transaction": "Exchange transaction",
       "balanced": "Debit Advertising expense 6,000 yen / Credit Cash 6,000 yen"
@@ -732,7 +732,7 @@
       "balanced-error": "仕訳1件の貸借両側の転記漏れ"
     },
     "englishAnswers": {
-      "balanced-error": "Posting omitted on both debit and credit sides of 1 journal entry"
+      "balanced-error": "Failure to post both sides of one journal entry"
     },
     "balances": {
       "cash": "28800",

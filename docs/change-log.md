@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 2026-11-26 英訳の見直しに合わせて正答の英語を更新する
+
+- `fixtures/grade-*.json`：Tools の英訳の見直しで正答の英語が変わった10問について、`englishAnswers` を新しい英語に替えた。たとえば `g1t-receivables-with-recourse`/`secured-borrowing` は "Keep the receivable on the books"、`g3-basic-equation`/`elements` は "..., expenses are incurred" になった。どれも日本語の正答・問い・選択肢と照らし、意味が変わっていないことを言語モデル（Claude Opus）が確かめた。さらに別のモデル（Claude Sonnet）が、変えた英訳の全件を日本語と照らした。
+- テストのコードは変えていない。誤答の英語は採点を変えないので、これまでどおり固定しない。
+
 ## 2026-11-26 選択式の全問で英語の正答を固定する
 
 - `fixtures/grade-*.json`：選択式の136問すべてに、正答の英語を `englishAnswers` として `answers` の隣に加えた。言語モデル2つ（Claude Opus と Claude Sonnet）がそれぞれ、問いと選択肢を見ながら日本語の正答と意味が合うかを全問読んで確かめ、正答の訳に誤りは見つからなかった。
