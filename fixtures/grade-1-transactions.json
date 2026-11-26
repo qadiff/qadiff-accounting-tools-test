@@ -72,6 +72,9 @@
       "gross-profit": "14000",
       "issue-account": "商品券契約負債"
     },
+    "englishAnswers": {
+      "issue-account": "Contract liability for gift certificates"
+    },
     "balances": {
       "gift-card": "-25000",
       "inventory": "29000"
@@ -89,6 +92,9 @@
       "current": "28000",
       "noncurrent": "42000",
       "cash-flow": "資金移動なし"
+    },
+    "englishAnswers": {
+      "cash-flow": "No transfer of funds"
     },
     "balances": {
       "trade-note": "0",
@@ -108,6 +114,9 @@
       "initial-loss": "13500",
       "release": "500",
       "secured-borrowing": "債権を元帳に残す"
+    },
+    "englishAnswers": {
+      "secured-borrowing": "Leave the receivable in the ledger"
     },
     "balances": {
       "trade-receivable": "0",
@@ -283,6 +292,9 @@
       "separate": "別個の契約",
       "catch-up": "60000"
     },
+    "englishAnswers": {
+      "separate": "Separate contract"
+    },
     "balances": {
       "trade-receivable": "25200",
       "sales": "-25200",
@@ -301,6 +313,9 @@
       "a-role": "本人",
       "b-net-revenue": "18000",
       "total-revenue": "98000"
+    },
+    "englishAnswers": {
+      "a-role": "Principal"
     },
     "balances": {
       "sales": "-80000",
@@ -322,6 +337,10 @@
       "consignment": "委託中の商品を棚卸資産に残す",
       "bill-and-hold": "保管中でも製品の収益を認識する"
     },
+    "englishAnswers": {
+      "consignment": "Keep merchandise on consignment in inventory",
+      "bill-and-hold": "Recognize revenue on the product even while it is held in storage"
+    },
     "balances": {
       "refund-liability": "-20000",
       "return-recovery": "11000",
@@ -341,6 +360,9 @@
       "combined-pl": "10000",
       "equity": "12000",
       "later-reclassification": "対象利払に対応する損益"
+    },
+    "englishAnswers": {
+      "later-reclassification": "Profit or loss corresponding to the interest payments concerned"
     },
     "balances": {
       "derivative-asset": "9000",
@@ -454,6 +476,9 @@
       "expense": "31000",
       "equipment": "187000",
       "expansion-class": "投資活動"
+    },
+    "englishAnswers": {
+      "expansion-class": "Investing activities"
     },
     "balances": {
       "equipment": "187000",
@@ -608,6 +633,9 @@
       "transfer-gain": "48000",
       "failed-sale": "建物を残し受取対価を金融負債に計上"
     },
+    "englishAnswers": {
+      "failed-sale": "Keep the building and record the consideration received as a financial liability"
+    },
     "balances": {
       "equipment": "0",
       "right-of-use": "48000",
@@ -647,6 +675,9 @@
       "forward-loss": "4000",
       "receivable-unchanged": "150000",
       "bank-advance": "財務活動"
+    },
+    "englishAnswers": {
+      "bank-advance": "Financing activities"
     },
     "balances": {
       "export-receivable": "296000",
@@ -706,6 +737,10 @@
       "estimate-treatment": "当期と将来",
       "past-adjustment": "-7000",
       "current-charge": "20000"
+    },
+    "englishAnswers": {
+      "policy-treatment": "Opening total retained earnings",
+      "estimate-treatment": "Current and future periods"
     },
     "balances": {
       "prior-earnings": "7000",

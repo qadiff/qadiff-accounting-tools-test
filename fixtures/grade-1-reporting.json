@@ -64,6 +64,9 @@
       "net-equipment": "25000",
       "long-debt": "28000",
       "cutoff": "売上78,000円と人件費34,000円"
+    },
+    "englishAnswers": {
+      "cutoff": "Sales of 78,000 yen and personnel expenses of 34,000 yen"
     }
   },
   "g1r-capital-movements": {
@@ -389,6 +392,9 @@
       "operating-indirect": "68000",
       "cash": "175000",
       "transfer": "グループ内振替として純額0円"
+    },
+    "englishAnswers": {
+      "transfer": "Net 0 yen as an intragroup transfer"
     }
   },
   "g1r-segment-reconciliation": {
@@ -433,6 +439,10 @@
       "recognition": "保証の義務を負債として財務諸表に記入する判断",
       "remaining-obligation": "18000",
       "equity": "48500"
+    },
+    "englishAnswers": {
+      "purpose": "Performance from what was provided in the current period, and the resources and obligations remaining at period end",
+      "recognition": "Judgment to record the warranty obligation as a liability in the financial statements"
     }
   }
 }

@@ -28,6 +28,9 @@
       "timing-difference": "追加仕訳は不要",
       "bank-balance": "102500"
     },
+    "englishAnswers": {
+      "timing-difference": "No additional journal entry is needed"
+    },
     "balances": {
       "bank": "102500"
     }
@@ -94,6 +97,9 @@
       "first-month": "契約資産",
       "contract-liability": "15000"
     },
+    "englishAnswers": {
+      "first-month": "Contract asset"
+    },
     "balances": {
       "trade-receivable": "40000",
       "contract-liability": "-15000"
@@ -110,6 +116,9 @@
     "answers": {
       "purchase-note": "営業外支払手形",
       "asset-gain": "7000"
+    },
+    "englishAnswers": {
+      "purchase-note": "Non-operating notes payable"
     },
     "balances": {
       "nontrade-note": "72000",
@@ -173,6 +182,9 @@
       "endorsement": "受取手形",
       "discount-proceeds": "44100"
     },
+    "englishAnswers": {
+      "endorsement": "Notes receivable"
+    },
     "balances": {
       "note-discount": "900"
     }
@@ -219,6 +231,9 @@
       "trade-expense": "2000",
       "loan-loss": "8000",
       "loan-classification": "営業外費用"
+    },
+    "englishAnswers": {
+      "loan-classification": "Non-operating expenses"
     },
     "balances": {
       "allowance-trade": "-3000",
@@ -284,6 +299,10 @@
       "disclosure": "内容と金額を偶発債務として注記",
       "amount": "80000",
       "memorandum": "保証債務見返"
+    },
+    "englishAnswers": {
+      "disclosure": "Disclose the nature and amount as a contingent liability in the notes",
+      "memorandum": "Contra account for guarantee obligations"
     },
     "balances": {
       "cash": "30000"
@@ -371,6 +390,11 @@
       "delivery": "3月31日",
       "shipment": "3月30日"
     },
+    "englishAnswers": {
+      "inspection": "April 2",
+      "delivery": "March 31",
+      "shipment": "March 30"
+    },
     "balances": {
       "trade-receivable": "48000",
       "cogs": "29000"
@@ -422,6 +446,9 @@
     "answers": {
       "recognized": "76000",
       "refund-account": "返金負債"
+    },
+    "englishAnswers": {
+      "refund-account": "Refund liability"
     },
     "balances": {
       "refund-liability": "-4000",
@@ -506,6 +533,9 @@
       "before-completion": "建設仮勘定",
       "building-cost": "240000"
     },
+    "englishAnswers": {
+      "before-completion": "Construction in progress"
+    },
     "balances": {
       "building": "240000"
     }
@@ -522,6 +552,9 @@
       "depreciation-a": "16800",
       "posting-method": "備品",
       "register": "115200"
+    },
+    "englishAnswers": {
+      "posting-method": "Equipment"
     },
     "balances": {
       "equipment": "115200",
@@ -555,6 +588,9 @@
     "answers": {
       "in-progress": "ソフトウェア仮勘定",
       "closing": "144000"
+    },
+    "englishAnswers": {
+      "in-progress": "Software in progress"
     },
     "balances": {
       "software": "144000"
@@ -605,6 +641,9 @@
     "answers": {
       "closing-cost": "126000",
       "classification": "関連会社株式"
+    },
+    "englishAnswers": {
+      "classification": "Shares of associates"
     },
     "balances": {
       "subsidiary-stock": "86000",
@@ -673,6 +712,9 @@
       "debit": "支払リース料",
       "rent": "36000"
     },
+    "englishAnswers": {
+      "debit": "Lease expense"
+    },
     "balances": {
       "rent": "36000"
     }
@@ -736,6 +778,10 @@
     "answers": {
       "research": "研究開発費",
       "opening": "開業費"
+    },
+    "englishAnswers": {
+      "research": "Research and development expense",
+      "opening": "Business start-up costs"
     },
     "balances": {
       "research": "40000",
@@ -804,6 +850,9 @@
       "future-tax": "将来加算一時差異",
       "dtl": "3000"
     },
+    "englishAnswers": {
+      "future-tax": "Taxable temporary difference"
+    },
     "balances": {
       "deferred-tax-liability": "-3000"
     }
@@ -819,6 +868,9 @@
     "answers": {
       "fair-values": "94000",
       "negative-change": "その他有価証券評価差額金"
+    },
+    "englishAnswers": {
+      "negative-change": "Valuation difference on available-for-sale securities"
     },
     "balances": {
       "other-security": "94000",
@@ -854,6 +906,9 @@
       "suspense": "未決算",
       "final-loss": "9000"
     },
+    "englishAnswers": {
+      "suspense": "Pending settlement"
+    },
     "balances": {
       "fire-loss": "9000",
       "disposal-receivable": "31000"
@@ -872,6 +927,9 @@
       "ordinary-profit": "33000",
       "current-liabilities": "48000",
       "report-format": "販売費及び一般管理費"
+    },
+    "englishAnswers": {
+      "report-format": "Selling, general and administrative expenses"
     },
     "balances": {
       "wages-payable": "-6000",
@@ -943,6 +1001,9 @@
       "surplus-source": "その他資本剰余金",
       "equity-in-total": "175000"
     },
+    "englishAnswers": {
+      "surplus-source": "Other capital surplus"
+    },
     "balances": {
       "voluntary-reserve": "-12000",
       "other-capital-surplus": "-7000",
@@ -961,6 +1022,9 @@
       "retained-earnings": "56000",
       "net-assets": "200000",
       "outside-shareholders-equity": "その他有価証券評価差額金"
+    },
+    "englishAnswers": {
+      "outside-shareholders-equity": "Valuation difference on available-for-sale securities"
     },
     "balances": {
       "earnings": "-38000",
@@ -998,6 +1062,10 @@
       "head-debit": "支店",
       "branch-cash": "40000"
     },
+    "englishAnswers": {
+      "purpose": "Track transactions and results for each location",
+      "head-debit": "Branch"
+    },
     "balances": {
       "branch-account": "25000",
       "head-account": "-25000",
@@ -1016,6 +1084,9 @@
     "answers": {
       "combined-profit": "68000",
       "remaining-liability": "外部買掛金21,000円"
+    },
+    "englishAnswers": {
+      "remaining-liability": "External accounts payable of 21,000 yen"
     },
     "balances": {
       "branch-receivable": "50000",
@@ -1071,6 +1142,9 @@
       "suppressed-balance": "40000",
       "eliminate-credit": "支払利息"
     },
+    "englishAnswers": {
+      "eliminate-credit": "Interest expense"
+    },
     "balances": {
       "sales": "-20000",
       "bank": "120000"
@@ -1088,6 +1162,9 @@
       "internal-sales": "90000",
       "unrealized": "10000",
       "minority-effect": "この消去による影響は0円"
+    },
+    "englishAnswers": {
+      "minority-effect": "This elimination has an effect of 0 yen"
     },
     "balances": {
       "stock": "20000",
@@ -1142,6 +1219,9 @@
       "consolidated-cost": "60000",
       "consolidated-income": "50000"
     },
+    "englishAnswers": {
+      "opening-account": "Opening retained earnings"
+    },
     "balances": {
       "earnings": "-40000",
       "cogs": "60000"
@@ -1158,6 +1238,9 @@
     "answers": {
       "branch-stock": "25000",
       "sale-recognition": "支店"
+    },
+    "englishAnswers": {
+      "sale-recognition": "Branch"
     },
     "balances": {
       "head-inventory": "75000",
@@ -1226,6 +1309,9 @@
       "december-cash": "0",
       "recognition-date": "12月29日の約定日"
     },
+    "englishAnswers": {
+      "recognition-date": "Trade date of December 29"
+    },
     "balances": {
       "bond-settlement-receivable": "240000",
       "bond-interest-receivable": "0",
@@ -1270,6 +1356,11 @@
       "december-cost": "76500",
       "closing-stock": "53500",
       "contract-liability": "24000"
+    },
+    "englishAnswers": {
+      "a-date": "December 30",
+      "b-date": "December 31",
+      "c-date": "January 5"
     },
     "balances": {
       "sales": "-136000",
@@ -1404,6 +1495,9 @@
       "c-depreciation": "26999",
       "ending-carrying": "81001",
       "equal-to-threshold": "通常の償却率を維持"
+    },
+    "englishAnswers": {
+      "equal-to-threshold": "Keep the normal depreciation rate"
     },
     "balances": {
       "equipment": "750000",

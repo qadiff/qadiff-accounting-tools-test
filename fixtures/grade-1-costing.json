@@ -13,6 +13,9 @@
       "opportunity": "96000",
       "incremental-profit": "54000",
       "sunk": "埋没原価"
+    },
+    "englishAnswers": {
+      "sunk": "Sunk cost"
     }
   },
   "g1i-cost-center-control": {
@@ -27,6 +30,9 @@
       "foreperson-controllable": "30000",
       "manager-controllable": "56000",
       "head-office-charge": "本社人事費の配賦"
+    },
+    "englishAnswers": {
+      "head-office-charge": "Allocation of head office personnel costs"
     }
   },
   "g1i-stock-loss-reserve": {
@@ -169,6 +175,9 @@
       "finished-a": "30850",
       "finished-c": "14400",
       "full-replacement": "旧指図書Aの集計額"
+    },
+    "englishAnswers": {
+      "full-replacement": "Total for old order A"
     }
   },
   "g1i-pure-fifo": {

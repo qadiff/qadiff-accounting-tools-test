@@ -12,6 +12,12 @@
       "center": "コスト・センター",
       "system": "完全工業簿記",
       "standards": "原価計算基準"
+    },
+    "englishAnswers": {
+      "stage": "Manufacturing activities",
+      "center": "Cost center",
+      "system": "Full industrial bookkeeping",
+      "standards": "Cost accounting standards"
     }
   },
   "g2i-cost-classification": {
@@ -26,6 +32,9 @@
       "direct": "37800",
       "expenses": "10200",
       "true-cost": "製造に投入したとき"
+    },
+    "englishAnswers": {
+      "true-cost": "When put into manufacturing"
     }
   },
   "g2i-product-period-cost": {
@@ -40,6 +49,10 @@
       "total": "91000",
       "period": "当期の販売費及び一般管理費",
       "loss": "災害による設備の除却損"
+    },
+    "englishAnswers": {
+      "period": "Selling, general and administrative expenses for the current period",
+      "loss": "Loss on retirement of equipment due to disaster"
     }
   },
   "g2i-cost-measurement": {
@@ -54,6 +67,9 @@
       "actual": "14500",
       "planned": "112000",
       "behavior": "工場の家賃"
+    },
+    "englishAnswers": {
+      "behavior": "Factory rent"
     }
   },
   "g2i-costing-procedure": {
@@ -69,6 +85,12 @@
       "steps": "費目別 → 部門別 → 製品別",
       "method": "個別原価計算",
       "unit": "1か月・1枚"
+    },
+    "englishAnswers": {
+      "routine": "Cost accounting system",
+      "steps": "By cost item → by department → by product",
+      "method": "Job order costing",
+      "unit": "1 month, 1 sheet"
     }
   },
   "g2i-manufacturing-flow": {
@@ -90,6 +112,9 @@
       "ending-wip": "15000",
       "ending-finished": "24000",
       "reconcile-inventory": "材料元帳と実地棚卸表"
+    },
+    "englishAnswers": {
+      "reconcile-inventory": "Materials ledger and physical inventory count sheet"
     }
   },
   "g2i-material-purchase": {
@@ -107,6 +132,9 @@
       "acquisition": "27600",
       "unit-price": "460",
       "materials": "買入部品費"
+    },
+    "englishAnswers": {
+      "materials": "Purchased parts cost"
     }
   },
   "g2i-material-freight-plan": {
@@ -251,6 +279,9 @@
       "direct": "9200",
       "indirect": "14100",
       "evidence": "電力メーターの記録と単価表"
+    },
+    "englishAnswers": {
+      "evidence": "Electricity meter records and unit price table"
     }
   },
   "g2i-overhead-actual": {
@@ -284,6 +315,9 @@
       "original": "150000",
       "flexible": "132000",
       "basis": "変動予算"
+    },
+    "englishAnswers": {
+      "basis": "Flexible budget"
     }
   },
   "g2i-overhead-disposition": {
@@ -335,6 +369,9 @@
       "shared": "4800",
       "assembly": "11600",
       "support": "動力部門"
+    },
+    "englishAnswers": {
+      "support": "Power department"
     }
   },
   "g2i-department-direct": {
@@ -434,6 +471,9 @@
       "cost-a": "43120",
       "wip-b": "28500",
       "order": "製造指図書・指図書別原価計算表"
+    },
+    "englishAnswers": {
+      "order": "Manufacturing order and job cost sheet"
     }
   },
   "g2i-job-repair": {
@@ -453,6 +493,9 @@
       "repair": "8400",
       "finished": "51600",
       "destination": "元の製造指図書"
+    },
+    "englishAnswers": {
+      "destination": "Original manufacturing order"
     }
   },
   "g2i-process-average": {
@@ -681,6 +724,9 @@
       "intercept": "総費用線",
       "intersection": "200",
       "revenue": "240000"
+    },
+    "englishAnswers": {
+      "intercept": "Total cost line"
     }
   },
   "g2i-cvp-target": {
@@ -724,6 +770,9 @@
       "rate": "70",
       "fixed": "43000",
       "cost": "95500"
+    },
+    "englishAnswers": {
+      "points": "900 hours and 400 hours"
     }
   },
   "g2i-variable-costing": {
@@ -779,6 +828,9 @@
       "selling": "5000",
       "operating": "8200",
       "classify": "一般管理費"
+    },
+    "englishAnswers": {
+      "classify": "General and administrative expenses"
     }
   },
   "g2i-factory-separate-books": {
@@ -798,6 +850,9 @@
       "balance": "10000",
       "work": "7000",
       "mirror": "工場（内部連絡勘定）"
+    },
+    "englishAnswers": {
+      "mirror": "Factory (inter-office account)"
     }
   },
   "g2i-purchase-freight-close": {
@@ -1100,6 +1155,9 @@
       "ending-wip": "9600",
       "head-office-balance": "23700",
       "transfer-side": "本社（内部連絡勘定）"
+    },
+    "englishAnswers": {
+      "transfer-side": "Head office (inter-office account)"
     }
   },
   "g2i-hq-mirror-close": {
@@ -1125,6 +1183,9 @@
       "external-cogs": "38500",
       "profit": "24500",
       "transfer-side": "工場（内部連絡勘定）"
+    },
+    "englishAnswers": {
+      "transfer-side": "Factory (inter-office account)"
     }
   }
 }

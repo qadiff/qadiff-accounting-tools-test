@@ -1,20 +1,9 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expectedLessons, type ExpectedLesson } from '../support/course-fixtures.js';
 import { attachEvidence, type CoverageTopic } from '../support/evidence.js';
 import { reference, sortedReport, type Lesson, type WebReport } from '../support/reference.js';
 import { readLessonCatalog, waitForExampleCalculation } from '../support/worksheet.js';
-
-interface ExpectedLesson {
-  netIncome: string;
-  assets: string;
-  liabilities: string;
-  cash: string;
-  operating: string;
-  investing: string;
-  financing: string;
-  balances?: Record<string, string>;
-  answers: Record<string, string>;
-}
 
 interface RequiredRows {
   grade: number;
@@ -22,22 +11,9 @@ interface RequiredRows {
   rows: { page: number; chapter: string; items: string[] }[];
 }
 
-const fixtureDirectory = new URL('../fixtures/', import.meta.url);
-const courseFiles = readdirSync(fixtureDirectory).filter(name => /^grade-[123](?:-[a-z]+)*\.json$/.test(name)).sort();
 const requiredRows: RequiredRows[] = JSON.parse(
   readFileSync(new URL('../fixtures/required-syllabus.json', import.meta.url), 'utf8'),
 );
-const expectedLessons = new Map<string, ExpectedLesson>();
-for (const course of courseFiles) {
-  const expectations: Record<string, ExpectedLesson> = JSON.parse(
-    readFileSync(new URL(course, fixtureDirectory), 'utf8'),
-  );
-  if (!Object.keys(expectations).length) throw new Error('No expectations in ' + course);
-  for (const [id, example] of Object.entries(expectations)) {
-    if (expectedLessons.has(id)) throw new Error('Duplicate fixture ID ' + id);
-    expectedLessons.set(id, example);
-  }
-}
 
 const yen = new Intl.NumberFormat('ja-JP');
 const format = (amount: string) => yen.format(BigInt(amount));

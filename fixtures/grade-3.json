@@ -14,6 +14,12 @@
       "transaction": "交換取引",
       "balanced": "借方 広告宣伝費6,000円／貸方 現金6,000円"
     },
+    "englishAnswers": {
+      "elements": "Assets increase, liabilities decrease, equity decreases, expense arises",
+      "classify": "Liabilities, equity, revenue, expenses",
+      "transaction": "Exchange transaction",
+      "balanced": "Debit Advertising expense 6,000 yen / Credit Cash 6,000 yen"
+    },
     "balances": {
       "sales": "-27000",
       "advertising": "6000",
@@ -32,6 +38,10 @@
       "journal": "仕訳帳",
       "book": "現金出納帳",
       "balance": "21600"
+    },
+    "englishAnswers": {
+      "journal": "Journal",
+      "book": "Cash book"
     },
     "balances": {
       "cash": "21600",
@@ -53,6 +63,11 @@
       "summary": "37500",
       "mixed": "現金分は入金伝票・掛代金は振替伝票"
     },
+    "englishAnswers": {
+      "type": "Receipt, payment, transfer",
+      "evidence": "Invoice copy C",
+      "mixed": "Receipt slip for the cash portion, transfer slip for the credit portion"
+    },
     "balances": {
       "cash": "49600",
       "ar": "10500",
@@ -72,6 +87,10 @@
       "cash-items": "紙幣と受け取った他人振出小切手",
       "bank-a": "44000",
       "bank-b": "10000"
+    },
+    "englishAnswers": {
+      "received-check": "Cash",
+      "cash-items": "Banknotes and received checks drawn by others"
     },
     "balances": {
       "cash": "8000",
@@ -94,6 +113,9 @@
       "loss": "300",
       "surplus": "雑益"
     },
+    "englishAnswers": {
+      "surplus": "Miscellaneous income"
+    },
     "balances": {
       "cash-difference": "0",
       "communications": "600",
@@ -111,6 +133,9 @@
     "answers": {
       "top-up": "4250",
       "classification": "通信費の支払1,850円"
+    },
+    "englishAnswers": {
+      "classification": "Payment of communication expense of 1,850 yen"
     },
     "balances": {
       "cash": "37750",
@@ -166,6 +191,9 @@
       "credit-classification": "未収入金・未払金",
       "sale-loss": "1000"
     },
+    "englishAnswers": {
+      "credit-classification": "Other receivables and other payables"
+    },
     "balances": {
       "equipment": "33000",
       "accum-dep": "0",
@@ -187,6 +215,9 @@
       "sale-rest": "29000",
       "when-revenue": "前受金"
     },
+    "englishAnswers": {
+      "when-revenue": "Advances received"
+    },
     "balances": {
       "advance-paid": "0",
       "advance-received": "0",
@@ -207,6 +238,9 @@
       "benefits": "3600",
       "employee-advance": "資産"
     },
+    "englishAnswers": {
+      "employee-advance": "Assets"
+    },
     "balances": {
       "reimbursable": "0",
       "withheld": "0",
@@ -225,6 +259,9 @@
     "answers": {
       "remainder": "1300",
       "identified": "借方 仮受金／貸方 売掛金"
+    },
+    "englishAnswers": {
+      "identified": "Debit Suspense receipts / Credit Accounts receivable"
     },
     "balances": {
       "suspense-paid": "0",
@@ -246,6 +283,9 @@
       "pending": "8000",
       "settlement": "借方 普通預金／貸方 受取商品券"
     },
+    "englishAnswers": {
+      "settlement": "Debit Savings account / Credit Gift certificates received"
+    },
     "balances": {
       "gift-card": "0",
       "cash": "15000",
@@ -263,6 +303,9 @@
     "answers": {
       "account": "差入保証金",
       "cash-after-deposit": "40000"
+    },
+    "englishAnswers": {
+      "account": "Guarantee deposits paid"
     },
     "balances": {
       "deposit": "0",
@@ -282,6 +325,11 @@
       "outgoing-note": "支払手形",
       "payment-register": "支払手形記入帳",
       "bank-after-collection": "100000"
+    },
+    "englishAnswers": {
+      "incoming-note": "Notes receivable",
+      "outgoing-note": "Notes payable",
+      "payment-register": "Notes payable book"
     },
     "balances": {
       "ar": "0",
@@ -304,6 +352,10 @@
       "debtor": "電子記録債務",
       "creditor": "電子記録債権"
     },
+    "englishAnswers": {
+      "debtor": "Electronically recorded payables",
+      "creditor": "Electronically recorded receivables"
+    },
     "balances": {
       "ar": "12000",
       "ap": "-11000",
@@ -322,6 +374,9 @@
     "answers": {
       "cash-loan": "手形貸付金・手形借入金",
       "debt": "18000"
+    },
+    "englishAnswers": {
+      "cash-loan": "Loans receivable on notes and loans payable on notes"
     },
     "balances": {
       "note-lending": "0",
@@ -378,6 +433,9 @@
       "loss": "8000",
       "recovered": "償却債権取立益"
     },
+    "englishAnswers": {
+      "recovered": "Recovery of receivables written off"
+    },
     "balances": {
       "ar": "0",
       "allowance": "0",
@@ -398,6 +456,9 @@
       "gross-margin": "37000",
       "ending-inventory-journal": "仕入"
     },
+    "englishAnswers": {
+      "ending-inventory-journal": "Purchases"
+    },
     "balances": {
       "inventory": "21000",
       "purchases": "40000",
@@ -416,6 +477,9 @@
       "purchases": "50000",
       "sales": "77000",
       "returns": "買掛金・売掛金"
+    },
+    "englishAnswers": {
+      "returns": "Accounts payable and accounts receivable"
     },
     "balances": {
       "purchases": "44000",
@@ -474,6 +538,9 @@
       "register-value": "81000",
       "credit": "備品減価償却累計額"
     },
+    "englishAnswers": {
+      "credit": "Accumulated depreciation on equipment"
+    },
     "balances": {
       "equipment": "210000",
       "accum-dep": "-81000",
@@ -492,6 +559,10 @@
       "land": "受取地代",
       "building": "支払家賃",
       "other-expense": "8500"
+    },
+    "englishAnswers": {
+      "land": "Land rent income",
+      "building": "Rent expense"
     },
     "balances": {
       "rent-income": "-23000",
@@ -512,6 +583,9 @@
     "answers": {
       "expense": "租税公課",
       "cash": "63400"
+    },
+    "englishAnswers": {
+      "expense": "Taxes and dues"
     },
     "balances": {
       "tax-expense": "8600",
@@ -549,6 +623,9 @@
       "tax-payable": "2000",
       "tax-exclusive": "売上50,000円と仮受消費税5,000円"
     },
+    "englishAnswers": {
+      "tax-exclusive": "Sales of 50,000 yen and consumption tax received of 5,000 yen"
+    },
     "balances": {
       "vat-in": "0",
       "vat-out": "0",
@@ -569,6 +646,9 @@
       "overdraft": "5000",
       "journal": "借方 当座預金／貸方 当座借越"
     },
+    "englishAnswers": {
+      "journal": "Debit Checking account / Credit Bank overdraft"
+    },
     "balances": {
       "checking-a": "0",
       "overdraft": "-5000",
@@ -586,6 +666,9 @@
     "answers": {
       "consumed": "4650",
       "ending-asset": "貯蔵品"
+    },
+    "englishAnswers": {
+      "ending-asset": "Supplies inventory"
     },
     "balances": {
       "supplies": "1750",
@@ -625,6 +708,10 @@
       "rent": "未収家賃",
       "interest-credit": "未払利息"
     },
+    "englishAnswers": {
+      "rent": "Rent receivable",
+      "interest-credit": "Interest payable"
+    },
     "balances": {
       "accrued-rent": "9600",
       "accrued-interest": "-6000",
@@ -643,6 +730,9 @@
       "debit-totals": "35200",
       "balance-totals": "32000",
       "balanced-error": "仕訳1件の貸借両側の転記漏れ"
+    },
+    "englishAnswers": {
+      "balanced-error": "Posting omitted on both debit and credit sides of 1 journal entry"
     },
     "balances": {
       "cash": "28800",
@@ -663,6 +753,10 @@
       "adjusted-purchases": "25000",
       "adjusted-debit": "115000",
       "profit-placement": "損益計算書欄の借方・貸借対照表欄の貸方"
+    },
+    "englishAnswers": {
+      "columns": "Trial balance, adjusting entries, income statement, balance sheet",
+      "profit-placement": "Debit in the income statement column, credit in the balance sheet column"
     },
     "balances": {
       "inventory": "8000",
@@ -706,6 +800,12 @@
       "ledger": "次期繰越",
       "subsidiary": "12000"
     },
+    "englishAnswers": {
+      "revenue": "Debit Commission income / Credit Income summary",
+      "expense": "Income summary of 10,200 yen",
+      "net-loss": "Debit Retained earnings / Credit Income summary",
+      "ledger": "Carried forward to next period"
+    },
     "balances": {
       "ar": "12000",
       "retained": "-6000",
@@ -725,6 +825,9 @@
       "capital": "246000",
       "activity": "財務活動"
     },
+    "englishAnswers": {
+      "activity": "Financing activities"
+    },
     "balances": {
       "capital": "-246000",
       "bank": "246000"
@@ -742,6 +845,9 @@
       "retained": "14800",
       "reserve": "3200",
       "pay-dividend": "未払配当金"
+    },
+    "englishAnswers": {
+      "pay-dividend": "Dividends payable"
     },
     "balances": {
       "dividend-payable": "0",

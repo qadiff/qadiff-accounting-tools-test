@@ -64,6 +64,9 @@
       "intercept": "20",
       "residual": "-4",
       "forecast": "68"
+    },
+    "englishAnswers": {
+      "scatter-trend": "Costs tend to be higher with more hours"
     }
   },
   "g1m-direct-standard": {
@@ -130,6 +133,9 @@
       "roi-combined": "19",
       "residual-added": "2500",
       "opportunity": "ROIは下がるが残余利益は増える"
+    },
+    "englishAnswers": {
+      "opportunity": "ROI falls but residual income rises"
     }
   },
   "g1m-selling-cost": {
@@ -163,6 +169,9 @@
       "terminal-inflow": "36000",
       "npv": "9300"
     },
+    "englishAnswers": {
+      "capital-classification": "Initial capital expenditure on equipment"
+    },
     "balances": {
       "buffer-inventory": "8000",
       "equipment": "36000",
@@ -185,6 +194,10 @@
       "irr-a": "10％",
       "irr-proof": "100000",
       "comparison": "投資案B"
+    },
+    "englishAnswers": {
+      "irr-a": "10%",
+      "comparison": "Investment proposal B"
     }
   },
   "g1m-capital-allocation": {
@@ -199,6 +212,9 @@
       "capital-cost": "920",
       "max-value": "27",
       "select": "AとC"
+    },
+    "englishAnswers": {
+      "select": "A and C"
     }
   },
   "g1m-target-life-cycle": {
@@ -214,6 +230,9 @@
       "life-cost": "760",
       "life-improved": "740",
       "maintain": "原価維持"
+    },
+    "englishAnswers": {
+      "maintain": "Cost maintenance"
     }
   },
   "g1m-quality-cost": {
@@ -229,6 +248,10 @@
       "external": "外部失敗原価",
       "failure-change": "1500",
       "quality-change": "700"
+    },
+    "englishAnswers": {
+      "appraisal": "Appraisal costs",
+      "external": "External failure costs"
     }
   },
   "g1m-activity-based-costing": {
