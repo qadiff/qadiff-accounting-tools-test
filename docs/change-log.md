@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 2026-11-27 英語の数値の採点を固定の金額で確かめる
+
+- `specs/english-pages.spec.ts`：数値問題の採点テストは、採点 API が返した答えを期待値にしていたので、同じ誤りが両言語に出ても通った。期待値ファイルの固定の金額（`g3-basic-equation` の `equity`、141000）を期待値にする。両言語とも、その金額を正解、`1` を誤答と採点し、その金額を `answer` として返すことを確かめる。
+- 期待値ファイルのこの金額を一時的に 141001 にすると、このテストが落ちることを確かめた。
+
 ## 2026-11-26 英訳の見直しに合わせて正答の英語を更新する
 
 - `fixtures/grade-*.json`：Tools の英訳の見直しで正答の英語が変わった10問について、`englishAnswers` を新しい英語に替えた。たとえば `g1t-receivables-with-recourse`/`secured-borrowing` は "Keep the receivable on the books"、`g3-basic-equation`/`elements` は "..., expenses are incurred" になった。どれも日本語の正答・問い・選択肢と照らし、意味が変わっていないことを言語モデル（Claude Opus）が確かめた。さらに別のモデル（Claude Sonnet）が、変えた英訳の全件を日本語と照らした。

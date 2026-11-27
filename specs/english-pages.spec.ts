@@ -232,15 +232,12 @@ test.describe('grading in English', () => {
   });
 
   test('a numeric answer is graded the same in both languages', async ({ request }) => {
-    const [probe] = await grade(request, 'en', { equity: '1' });
-    expect(probe.correct).toBe(false);
-    const expected = probe.answer;
+    // The fixed amount, not the host's own answer, so that an amount wrong in both languages fails too.
+    const expected = basic?.answers.equity ?? '';
     for (const answer of [expected, '1']) {
       const [en] = await grade(request, 'en', { equity: answer });
       const [ja] = await grade(request, 'ja', { equity: answer });
-      expect(en.correct).toBe(answer === expected);
-      expect(en.correct).toBe(ja.correct);
-      expect(en.answer).toBe(ja.answer);
+      for (const graded of [en, ja]) expect(graded).toMatchObject({ correct: answer === expected, answer: expected });
       expect(en.explanation).not.toMatch(japanese);
       expect(ja.explanation).toMatch(japanese);
     }
