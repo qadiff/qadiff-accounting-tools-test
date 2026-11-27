@@ -72,6 +72,22 @@ test.describe('no Japanese on the English pages', () => {
     errors.expectNone();
   });
 
+  test('the SDK guide opens from the navigation on a narrow viewport', async ({ page }) => {
+    const errors = watchPageErrors(page);
+    await page.setViewportSize({ width: 390, height: 820 });
+    await page.goto('/settings.html');
+    await page.getByRole('link', { name: 'C# SDK', exact: true }).click();
+    await expect(page).toHaveURL(/\/sdk\.html$/);
+    await expect(page.getByRole('heading', { name: 'C# SDK guide', level: 1 })).toBeVisible();
+    await expect(page.locator('#check-example')).toContainText('await core.CheckAsync');
+    expect(await scan(page)).toEqual([]);
+    const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth,
+    }));
+    expect(scrollWidth).toBe(clientWidth);
+    errors.expectNone();
+  });
+
   test('the rates page after an exercise check', async ({ page }) => {
     const errors = watchPageErrors(page);
     await page.goto('/rates.html');

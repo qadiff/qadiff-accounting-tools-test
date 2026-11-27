@@ -93,6 +93,7 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
   - 画面のメッセージ（計算の進み具合、合計欄、エラー、確認問題、補助簿）が英語になり、`<html lang>` が表示言語になること。別のタブで言語を変えても、開いているページは自分の言語で要求すること。
   - `/message-language.js` の2つの export（`language` と `dictionary`）。英語の辞書は空でなく、値に日本語がなく、各キーの `{n}` を過不足なく持つ。日本語では空。設定ページの言語の選択欄。
 - 英語の画面と教材（`specs/english-pages.spec.ts`）：
+  - 幅390pxでメニューからC# SDKガイドを開き、英語表示、コード例、ページ全体の横はみ出しがないことを確認。
   - クッキーが `en` のとき、教材ページ（最初の教材、貸倒引当金の戻入れ、基本等式、1級・2級の工業簿記）、貸倒引当金の調整、設定、割合計算（答え合わせ後）、補助簿4種（記入例の計算後）、確認問題（答え合わせ後）、決算の流れで、テキストノードと属性（`aria-label`・`title`・`placeholder`・`content`・`alt`・`aria-description`）に日本語がなく、`pageerror` もないこと。`<html>` と異なる `lang` を持つ要素の中は除く。同じ走査が日本語では日本語を見つけること。
   - `/api/lessons`・`/api/coverage`・`/api/rates/exercises` が英語で日本語を含まず、日本語の応答と同じ構造であること（日本語でない値と文字列は同一、日本語の文字列には日本語を含まない英語が対応する）。
   - 確認問題の採点を英語で：
