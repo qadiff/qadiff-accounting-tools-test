@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { access, chmod, copyFile, mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
@@ -56,8 +56,8 @@ function runCoreChecks(leanToolchain) {
   });
 }
 
-async function hashCoreBinary() {
-  return createHash('sha256').update(await readFile(coreBinary)).digest('hex');
+async function binaryHash(file) {
+  return createHash('sha256').update(await readFile(file)).digest('hex');
 }
 
 async function writeJson(file, value) {
@@ -110,7 +110,11 @@ async function buildSite() {
   const staging = await mkdtemp(join(testDirectory, '.site-build-'));
   try {
     const coreChecks = runCoreChecks(leanToolchain);
-    const coreBinarySha256 = await hashCoreBinary();
+    const coreBinarySha256 = await binaryHash(coreBinary);
+    const verifiedCore = join(staging, basename(coreBinary));
+    await copyFile(coreBinary, verifiedCore);
+    await chmod(verifiedCore, (await stat(coreBinary)).mode & 0o777);
+    assert(await binaryHash(verifiedCore) === coreBinarySha256, 'The Core executable changed while copying it.');
     const site = join(staging, 'site');
     const jsonReport = join(staging, 'results.json');
     const htmlReport = join(staging, 'playwright-report');
@@ -120,7 +124,7 @@ async function buildSite() {
       cwd: testDirectory,
       env: {
         ...process.env,
-        ACCOUNTING_CORE_BIN: coreBinary,
+        ACCOUNTING_CORE_BIN: verifiedCore,
         ACCOUNTING_EVIDENCE_EXPORT: '1',
         PLAYWRIGHT_JSON_OUTPUT_FILE: jsonReport,
         PLAYWRIGHT_JSON_ONLY_FAILURES: '0',
@@ -151,7 +155,7 @@ async function buildSite() {
     for (const [id, payload] of payloads) await writeJson(join(lessonDirectory, `${id}.json`), payload);
     await writeJson(join(site, 'data/index.json'), index);
 
-    assert(await hashCoreBinary() === coreBinarySha256, 'The Core executable changed during verification.');
+    assert(await binaryHash(coreBinary) === coreBinarySha256, 'The Core executable changed during verification.');
     assert(isDeepStrictEqual(snapshot, await repositorySnapshot(repositories)),
       'Git revision or working-tree files changed during verification.');
     await publishSite(site, `${staging}-previous-dist`);

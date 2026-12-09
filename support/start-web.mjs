@@ -3,7 +3,6 @@ import { accessSync, constants, createWriteStream } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { withBuildLock } from './build-lock.mjs';
 import { findLake } from './lake.mjs';
 
 const coreDirectory = resolve(import.meta.dirname, '../../qadiff-accounting-core');
@@ -76,9 +75,8 @@ async function startServer() {
       },
     };
     const outputDirectory = resolve(sandbox, 'app');
-    await withBuildLock(
-      () => run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory], { cwd: toolsDirectory }),
-      { shuttingDown: () => Boolean(shutdownSignal) });
+    await run('dotnet', ['build', 'apps/AccountingWeb', '--output', outputDirectory,
+      '--artifacts-path', resolve(sandbox, 'artifacts')], { cwd: toolsDirectory });
     await run('dotnet', [resolve(outputDirectory, 'AccountingWeb.dll'), '--urls', process.env.ACCOUNTING_E2E_URL], options,
       process.env.ACCOUNTING_E2E_LOG);
   } finally {

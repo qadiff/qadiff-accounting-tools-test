@@ -33,7 +33,7 @@ npm run test:unit
 npm test
 ```
 
-テストは `127.0.0.1:45879` で Web を起動し、`/health` の応答後に Chromium を開きます。Web のビルド先と丸め設定の保存先には実行ごとに一時ディレクトリを使います。起動元に `ACCOUNTING_SETTINGS_PATH` が設定されていても、テスト用サーバーの保存先は一時ディレクトリ内に固定します。サーバーが正常に終了したら一時ディレクトリを削除します。
+テストは `127.0.0.1:45879` で Web を起動し、`/health` の応答後に Chromium を開きます。各 Web ホストはビルドの中間・最終出力と丸め設定を専用の一時ディレクトリに置きます。起動元に `ACCOUNTING_SETTINGS_PATH` が設定されていても、テスト用サーバーの保存先は一時ディレクトリ内に固定します。サーバーが正常に終了したら一時ディレクトリを削除します。
 
 Core は既定で `../qadiff-accounting-core/.lake/build/bin/accounting-core` を使います。実行ファイルがなければ隣の Core リポジトリで `lake build accounting-core` を実行します。Core のソースを更新した場合は、そのリポジトリでビルドしてからテストを再実行してください。
 
@@ -107,7 +107,7 @@ ACCOUNTING_E2E_PORT=45880 ACCOUNTING_CORE_BIN=/path/to/accounting-core npm test
 
 ## 3リポジトリの一括確認
 
-公開前のため、リポジトリをまたぐ結合はホストのCIでは動きません。ローカルで次のコマンドを実行すると、Coreの証明と実行テスト、Toolsのビルドと SDK のテスト、このリポジトリの単体テストとブラウザーテストを順に実行します。どこかで失敗すると止まります。
+公開前のため、リポジトリをまたぐ結合はホストのCIでは動きません。ローカルで次のコマンドを実行すると、Coreの証明と実行テスト、Toolsのビルドと SDK のテスト、このリポジトリの単体テストとブラウザーテストを順に実行します。どこかで失敗すると止まります。 C#デモとブラウザーテストは、ビルド済み Core の同じ一時コピーを使います。
 
 `jsonschema` を読み込める Python が必要です。なければビルド前に失敗します（飛ばして成功にはしません）。`qadiff-accounting-core/requirements-dev.txt` を入れるか、`PYTHON=<jsonschema のある python>` を渡してください。ブラウザーテストは `--forbid-only` で実行するので、`test.only` が残っていると失敗します。
 

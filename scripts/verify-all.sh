@@ -40,6 +40,14 @@ for test in tests/test_*.py; do
   "$python" "$test"
 done
 
+# Keep the demo and both browser hosts on one executable even if the developer rebuilds Core.
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/accounting-core-verify.XXXXXX")
+trap 'rm -rf "$snapshot"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+cp -p "$binary" "$snapshot/accounting-core"
+binary="$snapshot/accounting-core"
+
 step "Tools: builds, SDK regression and the C# demo against Core"
 cd "$tools"
 dotnet build examples/CSharpDemo/CSharpDemo.csproj
