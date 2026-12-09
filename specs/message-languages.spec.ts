@@ -16,57 +16,95 @@ const messageOf = async (response: Pick<APIResponse, 'json'>) => (await response
 const cookieValue = async (page: Page, name: string) =>
   (await page.context().cookies()).find(item => item.name === name)?.value;
 
-type Case = { name: string; send: (request: APIRequestContext, headers: Record<string, string>) => Promise<APIResponse> };
-const cases: Case[] = [];
-const add = (name: string, send: Case['send']) => cases.push({ name, send });
+type ErrorExpectation = {
+  status: number;
+  code: string;
+  entryId?: string;
+  eventId?: string;
+  english?: string;
+};
+type ErrorCase = {
+  name: string;
+  send: (request: APIRequestContext, headers: Record<string, string>) => Promise<APIResponse>;
+  expected?: ErrorExpectation;
+};
+const cases: ErrorCase[] = [];
+const add = (name: string, send: ErrorCase['send'], expected?: ErrorExpectation) =>
+  cases.push({ name, send, expected });
 const post = (path: string, data: string | object, contentType = 'application/json') =>
   (request: APIRequestContext, headers: Record<string, string>) =>
     request.post(path, { headers: { 'content-type': contentType, ...headers }, data });
 
 add('unknown lesson on calculate', post('/api/calculate', { lessonId: 'no-such-lesson', entries: [] }));
 add('unknown lesson on totals', post('/api/journal/totals', { lessonId: 'no-such-lesson', entries: [] }));
-add('INVALID_AMOUNT', (request, headers) => postJournal(request, '/api/calculate', '-120000', { headers }));
-add('INVALID_JSON', post('/api/calculate', '{"lessonId":'));
-add('INVALID_CONTENT_TYPE', post('/api/calculate', 'x', 'text/plain'));
+add('INVALID_AMOUNT', (request, headers) => postJournal(request, '/api/calculate', '-120000', { headers }),
+  { status: 400, code: 'INVALID_AMOUNT', entryId: 'sale', english: invalidAmount.en });
+add('INVALID_JSON', post('/api/calculate', '{"lessonId":'), {
+  status: 400, code: 'INVALID_JSON',
+  english: 'Check the format of the submitted data. Send amounts and answers as strings.',
+});
+add('null journal request', post('/api/calculate', 'null'),
+  { status: 400, code: 'INVALID_JSON', english: 'Check the submitted data.' });
+add('INVALID_CONTENT_TYPE', post('/api/calculate', 'x', 'text/plain'),
+  { status: 415, code: 'INVALID_CONTENT_TYPE', english: 'Set Content-Type to application/json.' });
+add('malformed register JSON', post('/api/registers/calculate', '{"register":'), {
+  status: 400, code: 'INVALID_JSON',
+  english: 'Check the format of the dates, amounts, quantities and periods, and the fields entered.',
+});
+add('null register request', post('/api/registers/calculate', 'null'),
+  { status: 400, code: 'INVALID_JSON', english: 'Check the submitted register data.' });
+add('invalid register content type', post('/api/registers/calculate', 'x', 'text/plain'),
+  { status: 415, code: 'INVALID_CONTENT_TYPE', english: 'Set Content-Type to application/json.' });
 add('UNKNOWN_NUMBER_CULTURE', (request, headers) =>
-  postJournal(request, '/api/calculate', '120000', { headers: { ...headers, 'Number-Culture': 'xx-YY' } }));
+  postJournal(request, '/api/calculate', '120000', { headers: { ...headers, 'Number-Culture': 'xx-YY' } }),
+  { status: 409, code: 'UNKNOWN_NUMBER_CULTURE', english: 'The number format setting has changed. Reload the page.' });
 add('INVALID_PERCENTAGE', (request, headers) =>
-  postRate(request, { amounts: ['100'], percentage: 'abc' }, { headers }));
+  postRate(request, { amounts: ['100'], percentage: 'abc' }, { headers }),
+  { status: 400, code: 'INVALID_PERCENTAGE' });
 add('indexed INVALID_AMOUNT', (request, headers) =>
-  postRate(request, { amounts: ['100', 'abc'], percentage: '10' }, { headers }));
-add('MISSING_ANSWERS', post('/api/lessons/g3-basic-equation/answers', { answers: {} }));
-add('UNKNOWN_WORKSHEET', post('/api/lessons/no-such-lesson/answers', { answers: { a: '1' } }));
-add('INVALID_ALLOWANCE_RATE', (request, headers) => postAllowance(request, [], '-5', { headers }));
+  postRate(request, { amounts: ['100', 'abc'], percentage: '10' }, { headers }),
+  { status: 400, code: 'INVALID_AMOUNT', english: 'Enter amount 2 as a number with at most 18 decimal places.' });
+add('MISSING_ANSWERS', post('/api/lessons/g3-basic-equation/answers', { answers: {} }),
+  { status: 400, code: 'MISSING_ANSWERS', english: 'Answer at least one question.' });
+add('UNKNOWN_WORKSHEET', post('/api/lessons/no-such-lesson/answers', { answers: { a: '1' } }),
+  { status: 404, code: 'UNKNOWN_WORKSHEET' });
+add('INVALID_ALLOWANCE_RATE', (request, headers) => postAllowance(request, [], '-5', { headers }),
+  { status: 400, code: 'INVALID_ALLOWANCE_RATE' });
 
 const asset = { item: 'M', date: day };
 const acquire = { ...asset, id: 'e', kind: 'acquire', amount: '1000', residual: '0', life: 5 };
 const opening = { ...acquire, kind: 'opening', accumulated: '0', periods: 0 };
 const stock = { item: 'A', date: day };
 const bought = { ...stock, id: 'o', kind: 'opening', quantity: '5', amount: '500' };
-const registerCases: [string, string, object[]][] = [
+const registerCases: [name: string, register: string, events: object[], english?: string][] = [
   ['receivables invoice amount', 'receivables', [{ id: 'e', date: day, kind: 'invoice', item: 'X-1', party: 'A', amount: '-100' }]],
   ['payables payment amount', 'payables', [
     { id: 'o', date: day, kind: 'opening', item: 'X-1', party: 'S', amount: '100' },
     { id: 'e', date: day, kind: 'payment', item: 'X-1', party: 'S', amount: '-1', offset: 'bank' }]],
-  ['inventory receipt quantity', 'inventory', [{ ...stock, id: 'e', kind: 'receipt', quantity: '-1', amount: '100' }]],
+  ['inventory receipt quantity', 'inventory', [{ ...stock, id: 'e', kind: 'receipt', quantity: '-1', amount: '100' }],
+    'Quantity must be greater than 0.'],
   ['inventory receipt cost', 'inventory', [{ ...stock, id: 'e', kind: 'receipt', quantity: '1', amount: '-100' }]],
   ['inventory issue quantity', 'inventory', [bought, { ...stock, id: 'e', kind: 'issue', quantity: '-1' }]],
   ['assets acquisition cost', 'assets', [{ ...acquire, amount: '-1000' }]],
   ['assets residual value', 'assets', [{ ...acquire, residual: '-1' }]],
-  ['assets useful life', 'assets', [{ ...acquire, life: -5 }]],
+  ['assets useful life', 'assets', [{ ...acquire, life: -5 }], 'Useful life must be a whole number from 1 to 1200.'],
   ['assets opening accumulated', 'assets', [{ ...opening, accumulated: '-1' }]],
   ['assets opening periods', 'assets', [{ ...opening, periods: -1 }]],
   ['assets depreciation periods', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'depreciate', periods: -1 }]],
   ['assets disposal proceeds', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'dispose', proceeds: '-1' }]],
-  ['assets disposal cost', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'dispose', amount: '-1', proceeds: '0' }]],
+  ['assets disposal cost', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'dispose', amount: '-1', proceeds: '0' }],
+    'Disposed cost must be greater than 0.'],
   ['minor-unit amount 1,0 at scale 0', 'receivables',
-    [{ id: 'e', date: day, kind: 'invoice', item: 'X-1', party: 'A', amount: '1,0' }]],
+    [{ id: 'e', date: day, kind: 'invoice', item: 'X-1', party: 'A', amount: '1,0' }],
+    'Amount must be a number with at most 30 integer digits and 0 decimal places.'],
   ['identifier with a leading space', 'receivables',
-    [{ id: 'e', date: day, kind: 'invoice', item: ' X-1', party: 'A', amount: '100' }]],
+    [{ id: 'e', date: day, kind: 'invoice', item: ' X-1', party: 'A', amount: '100' }],
+    'Item ID must be 1 to 128 characters with no space at either end.'],
 ];
-for (const [name, register, events] of registerCases) {
+for (const [name, register, events, english] of registerCases) {
   add(`register ${name}`, (request, headers) => postRegister(
-    request, { register, method: register === 'inventory' ? 'fifo' : undefined, unit: 'JPY', scale: 0, events }, { headers }));
+    request, { register, method: register === 'inventory' ? 'fifo' : undefined, unit: 'JPY', scale: 0, events }, { headers }),
+    { status: 400, code: 'INVALID_REGISTER', eventId: 'e', english });
 }
 
 test.describe('/message-language.js', () => {
@@ -150,61 +188,28 @@ test.describe('which language the host picks', () => {
 });
 
 test.describe('error responses in both languages', () => {
-  test('every error keeps its status and ids, and only the message changes language', async ({ request }) => {
-    for (const { name, send } of cases) {
-      await test.step(name, async () => {
-        const ja = await send(request, languageHeader('ja').headers);
-        const en = await send(request, languageHeader('en').headers);
-        const [jaBody, enBody] = [await ja.json(), await en.json()];
-        expect(ja.status(), JSON.stringify(jaBody)).toBeGreaterThanOrEqual(400);
-        expect(en.status()).toBe(ja.status());
-        const { message: jaMessage, ...jaRest } = jaBody;
-        const { message: enMessage, ...enRest } = enBody;
-        expect(enRest).toEqual(jaRest);
-        expect(jaRest.code).toEqual(expect.any(String));
-        expect(enMessage).not.toBe(jaMessage);
-        expect(enMessage).not.toMatch(japanese);
-        expect(jaMessage).toMatch(japanese);
-      });
-    }
-  });
+  for (const { name, send, expected } of cases) {
+    test(name, async ({ request }) => {
+      const ja = await send(request, languageHeader('ja').headers);
+      const en = await send(request, languageHeader('en').headers);
+      const { message: jaMessage, ...jaBody } = await ja.json();
+      const { message: enMessage, ...enBody } = await en.json();
+      expect(ja.status(), JSON.stringify(jaBody)).toBeGreaterThanOrEqual(400);
+      expect(en.status()).toBe(ja.status());
+      expect(enBody).toEqual(jaBody);
+      expect(jaBody.code).toEqual(expect.any(String));
+      expect(enMessage).not.toBe(jaMessage);
+      expect(enMessage).not.toMatch(japanese);
+      expect(jaMessage).toMatch(japanese);
 
-  test('the codes and ids the cases are expected to return', async ({ request }) => {
-    const en = languageHeader('en').headers;
-    const expected: [string, number, Record<string, unknown>][] = [
-      ['INVALID_AMOUNT', 400, { code: 'INVALID_AMOUNT', entryId: 'sale' }],
-      ['UNKNOWN_NUMBER_CULTURE', 409, { code: 'UNKNOWN_NUMBER_CULTURE' }],
-      ['MISSING_ANSWERS', 400, { code: 'MISSING_ANSWERS' }],
-      ['UNKNOWN_WORKSHEET', 404, { code: 'UNKNOWN_WORKSHEET' }],
-      ['INVALID_PERCENTAGE', 400, { code: 'INVALID_PERCENTAGE' }],
-      ['indexed INVALID_AMOUNT', 400, { code: 'INVALID_AMOUNT' }],
-      ['INVALID_ALLOWANCE_RATE', 400, { code: 'INVALID_ALLOWANCE_RATE' }],
-      ['register assets useful life', 400, { code: 'INVALID_REGISTER', eventId: 'e' }],
-      ['register minor-unit amount 1,0 at scale 0', 400, { code: 'INVALID_REGISTER', eventId: 'e' }],
-      ['register identifier with a leading space', 400, { code: 'INVALID_REGISTER', eventId: 'e' }],
-    ];
-    for (const [name, status, body] of expected) {
-      const response = await cases.find(item => item.name === name)!.send(request, en);
-      expect(response.status(), name).toBe(status);
-      expect(await response.json(), name).toMatchObject(body);
-    }
-  });
-
-  test('exact English messages', async ({ request }) => {
-    const en = languageHeader('en').headers;
-    const message = async (name: string) => messageOf(await cases.find(item => item.name === name)!.send(request, en));
-    expect(await message('INVALID_AMOUNT')).toBe(invalidAmount.en);
-    expect(await message('register inventory receipt quantity')).toBe('Quantity must be greater than 0.');
-    expect(await message('register assets disposal cost')).toBe('Disposed cost must be greater than 0.');
-    expect(await message('register assets useful life')).toBe('Useful life must be a whole number from 1 to 1200.');
-    expect(await message('UNKNOWN_NUMBER_CULTURE')).toBe('The number format setting has changed. Reload the page.');
-    expect(await message('indexed INVALID_AMOUNT')).toBe('Enter amount 2 as a number with at most 18 decimal places.');
-    expect(await message('MISSING_ANSWERS')).toBe('Answer at least one question.');
-    expect(await message('register minor-unit amount 1,0 at scale 0'))
-      .toBe('Amount must be a number with at most 30 integer digits and 0 decimal places.');
-    expect(await message('register identifier with a leading space'))
-      .toBe('Item ID must be 1 to 128 characters with no space at either end.');
-  });
+      if (expected) {
+        const { status, english, ...body } = expected;
+        expect(en.status()).toBe(status);
+        expect(enBody).toMatchObject(body);
+        if (english !== undefined) expect(enMessage).toBe(english);
+      }
+    });
+  }
 
   test('an invalid rounding setting is rejected in the requested language', async ({ request }) => {
     const response = await request.put('/api/settings/rounding', { ...languageHeader('en'), data: { mode: 'bogus' } });

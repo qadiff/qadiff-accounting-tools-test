@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { openLesson } from '../support/journal.js';
 import {
-  cultureCookie, cultureHeader, type Culture, postAllowance, postJournal, postRate, postRegister,
+  cultureCookie, cultureHeader, type RequestOptions, postAllowance, postJournal, postRate, postRegister,
 } from '../support/requests.js';
 
 // The host reads typed numbers in the culture of the request header `Number-Culture`, else the cookie
@@ -171,8 +171,8 @@ test.describe('reading amounts', () => {
 });
 
 test.describe('which culture a request is read in', () => {
-  const status = async (request: APIRequestContext, culture: Culture) =>
-    (await postRate(request, { amounts: ['1.234,5'], percentage: '10' }, culture)).status();
+  const status = async (request: APIRequestContext, options?: RequestOptions) =>
+    (await postRate(request, { amounts: ['1.234,5'], percentage: '10' }, options)).status();
 
   test('the cookie works without a header', async ({ request }) => {
     expect(await status(request, cultureCookie('de-DE'))).toBe(200);

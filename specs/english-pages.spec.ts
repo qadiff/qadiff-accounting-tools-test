@@ -3,6 +3,7 @@ import {
   anyJapanese, compareTranslated, japanese, japaneseOnPage, openAllDetails, watchPageErrors,
 } from '../support/language-scan.js';
 import { expectedLessons } from '../support/course-fixtures.js';
+import { openLesson } from '../support/journal.js';
 import { allowanceLesson, languageHeader, postAllowance } from '../support/requests.js';
 
 // With the language `en` the learner sees no Japanese: not in the pages, not in the lessons, the coverage and the
@@ -20,8 +21,7 @@ async function scan(page: Page) {
 }
 
 async function openLessonPage(page: Page, lessonId: string) {
-  await page.goto('/?lesson=' + lessonId);
-  await expect(page.getByTestId('lesson-title')).toHaveAttribute('data-lesson-id', lessonId);
+  await openLesson(page, lessonId);
   await expect(page.getByTestId('calculation-status')).toHaveText(updated.en);
   // The debit and credit totals of each entry arrive after the page has settled.
   await expect(page.locator('.entry-balance:not([data-state="balanced"]):not([data-state="mismatch"]):not([data-state="incomplete"])'))

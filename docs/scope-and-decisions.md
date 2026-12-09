@@ -1,5 +1,6 @@
 # スコープと判断
 
+- 言語別のAPIエラーは入力ごとに独立したテストで検証する。日本語と英語の応答を1回ずつ取得し、ステータス・コード・IDの一致と、固定した文言や期待値を同じ応答で確認する。
 - テストは Accounting Tools と Core から分けて管理する。Playwright は Chromium を起動し、会計教材 Web の通常の画面操作を実際の HTTP API と Lean Core につなぐ。
 - Node.js 24 をサポートの下限としているため、`@types/node` は 24 系を使う。
 - 型検査には TypeScript 7.0.2 の `tsc` を使う。ブラウザー内の会計演算と翻訳キーの検査には `createSourceFile` などのコンパイラ API が必要なため、Microsoft が公開する `@typescript/typescript6` 互換パッケージから 6.0 の API を使う。[TypeScript 7.0 の移行手順](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6-0)

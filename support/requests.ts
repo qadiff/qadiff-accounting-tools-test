@@ -9,7 +9,7 @@ export const cultureCookie = (name: string) => ({ headers: { cookie: `number-cul
 export const languageHeader = (name: string) => ({ headers: { 'Message-Language': name } });
 export const languageCookie = (name: string) => ({ headers: { cookie: `message-language=${name}` } });
 
-export type Culture = { headers: Record<string, string> } | undefined;
+export type RequestOptions = { headers: Record<string, string> };
 
 // The credit-sale lesson's draft: a receivable of 120,000 against a sales line whose amount the test chooses.
 export const saleEntry = (amount: string) => ({
@@ -20,17 +20,17 @@ export const saleEntry = (amount: string) => ({
 });
 
 export const postJournal = (
-  request: APIRequestContext, path: '/api/calculate' | '/api/journal/totals', amount: string, culture?: Culture,
+  request: APIRequestContext, path: '/api/calculate' | '/api/journal/totals', amount: string, options?: RequestOptions,
 ): Promise<APIResponse> =>
-  request.post(path, { ...culture, data: { lessonId: 'credit-sale', entries: [saleEntry(amount)] } });
+  request.post(path, { ...options, data: { lessonId: 'credit-sale', entries: [saleEntry(amount)] } });
 
-export const postRegister = (request: APIRequestContext, data: object, culture?: Culture) =>
-  request.post('/api/registers/calculate', { ...culture, data });
+export const postRegister = (request: APIRequestContext, data: object, options?: RequestOptions) =>
+  request.post('/api/registers/calculate', { ...options, data });
 
 export const allowanceLesson = 'g3-bad-debt-allowance-reversal';
 
-export const postAllowance = (request: APIRequestContext, entries: object[], allowanceRate: string, culture?: Culture) =>
-  request.post('/api/adjust-allowance', { ...culture, data: { lessonId: allowanceLesson, entries, allowanceRate } });
+export const postAllowance = (request: APIRequestContext, entries: object[], allowanceRate: string, options?: RequestOptions) =>
+  request.post('/api/adjust-allowance', { ...options, data: { lessonId: allowanceLesson, entries, allowanceRate } });
 
-export const postRate = (request: APIRequestContext, body: { amounts: string[]; percentage: string }, culture?: Culture) =>
-  request.post('/api/rates/calculate', { ...culture, data: body });
+export const postRate = (request: APIRequestContext, body: { amounts: string[]; percentage: string }, options?: RequestOptions) =>
+  request.post('/api/rates/calculate', { ...options, data: body });
