@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type APIResponse } from '@playwright/test';
 import { clearSwitches, readFailureHostLog, withRejected } from '../support/fake-core-switches.js';
+import { waitForResponse } from '../support/requests.js';
 
 // These tests run against a second web host whose Core is support/fake-core.mjs (see the README), with a 2 s Core timeout.
 // They run in declaration order in one worker even with --fully-parallel, because the lesson-data tests need this
@@ -69,36 +70,48 @@ test('Coreの拒否と障害もMessage-Languageの言語で返し、codeとcoreC
 // is off; this host's first request for each of these lessons is the rejected one, so nothing is cached before it.
 async function expectLessonDataRejected(operation: string, code: string, send: () => Promise<APIResponse>) {
   const logStart = readFailureHostLog().length;
-  const rejected = await withRejected(operation, send, code);
-  expect(rejected.status(), 'the lesson must not be cached on this host yet').toBe(503);
-  const text = await rejected.text();
-  const body = JSON.parse(text);
-  expect(body).toMatchObject({ code: 'CORE_UNAVAILABLE' });
-  expect(body).not.toHaveProperty('coreCode');
-  expect(text).not.toContain(code);
-  expect(text).not.toContain('simulated rejection');
+  const responses = await withRejected(operation, () => Promise.all([send(), send()]), code);
+  for (const rejected of responses) {
+    expect(rejected.status(), 'the lesson must not be cached on this host yet').toBe(503);
+    const text = await rejected.text();
+    const body = JSON.parse(text);
+    expect(body).toMatchObject({ code: 'CORE_UNAVAILABLE' });
+    expect(body).not.toHaveProperty('coreCode');
+    expect(text).not.toContain(code);
+    expect(text).not.toContain('simulated rejection');
+  }
   await expect.poll(() => readFailureHostLog().slice(logStart))
     .toContain(`Accounting Core rejected lesson data: ${code}:simulated rejection`);
 }
 
-test('損益分岐点の表をCoreが拒否すると503 CORE_UNAVAILABLEを返し、失敗を覚えずに次は200を返す', async ({ request }) => {
-  const url = '/api/lessons/g2i-cvp-chart/break-even';
-  await expectLessonDataRejected('calculateCostVolumeProfit', 'BREAK_EVEN_CHECK', () => request.get(url));
-
-  const recovered = await request.get(url);
+async function recoverAndReadCache(operation: string, send: () => Promise<APIResponse>) {
+  const recovered = await send();
   expect(recovered.status()).toBe(200);
-  expect((await recovered.json()).rows).toHaveLength(401);
+  const result = await recovered.json();
+
+  const cached = await withRejected(operation, send);
+  expect(cached.status()).toBe(200);
+  expect(await cached.json()).toEqual(result);
+  return result;
+}
+
+test('損益分岐点の表をCoreが拒否すると503 CORE_UNAVAILABLEを返し、失敗を覚えずに次は200を返す', async ({ request }) => {
+  const operation = 'calculateCostVolumeProfit';
+  const send = () => request.get('/api/lessons/g2i-cvp-chart/break-even');
+  await expectLessonDataRejected(operation, 'BREAK_EVEN_CHECK', send);
+
+  expect((await recoverAndReadCache(operation, send)).rows).toHaveLength(401);
   await expectHostRecovered(request);
 });
 
 test('計算式の答えをCoreが拒否すると503 CORE_UNAVAILABLEを返し、失敗を覚えずに次は200を返す', async ({ request }) => {
-  const url = '/api/lessons/g3-basic-equation/answers';
+  const operation = 'calculateExpressions';
   const data = { answers: { equity: '141000' } };
-  await expectLessonDataRejected('calculateExpressions', 'FORMULA_CHECK', () => request.post(url, { data }));
+  const send = () => request.post('/api/lessons/g3-basic-equation/answers', { data });
+  await expectLessonDataRejected(operation, 'FORMULA_CHECK', send);
 
-  const recovered = await request.post(url, { data });
-  expect(recovered.status()).toBe(200);
-  expect(await recovered.json()).toMatchObject({ answers: [{ id: 'equity', correct: true, answer: '141000' }] });
+  expect(await recoverAndReadCache(operation, send))
+    .toMatchObject({ answers: [{ id: 'equity', correct: true, answer: '141000' }] });
   await expectHostRecovered(request);
 });
 
@@ -145,8 +158,7 @@ test('計算に失敗すると画面にエラーを表示し、次の計算で�
     body.entries[0].id = `${body.entries[0].id}-core-crash`;
     await route.continue({ postData: JSON.stringify(body) });
   });
-  const failed = page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST');
+  const failed = waitForResponse(page, 'POST', '/api/calculate');
   await page.goto('/');
   expect((await failed).status()).toBe(503);
   await page.unroute('**/api/calculate');

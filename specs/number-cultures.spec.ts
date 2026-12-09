@@ -1,5 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
-import { openLesson } from '../support/journal.js';
+import { fillCreditSaleAmount, openLesson } from '../support/journal.js';
 import {
   cultureCookie, cultureHeader, type RequestOptions, postAllowance, postJournal, postRate, postRegister,
 } from '../support/requests.js';
@@ -305,10 +305,8 @@ test.describe('pages show numbers in the culture', () => {
     const entry = page.getByTestId('entry-0');
     await expect(entry.locator('.entry-balance')).toHaveAttribute('data-state', 'balanced');
     await page.context().addCookies([{ name: 'number-culture', value: 'ja-JP', url: baseURL! }]);
-    const totals = page.waitForRequest(request => new URL(request.url()).pathname === '/api/journal/totals' &&
-      request.postData()?.includes('"100.000"') === true);
-    await entry.getByTestId('amount-1').fill('100.000');
-    expect((await totals).headers()['number-culture']).toBe('de-DE');
+    const totals = await fillCreditSaleAmount(page, '100.000');
+    expect(totals.headers()['number-culture']).toBe('de-DE');
     // Read in ja-JP, 100.000 would be a decimal and leave the entry incomplete.
     await expect(entry.locator('.entry-balance')).toHaveText('借方 120.000 ／ 貸方 100.000');
     await expect(entry.locator('.entry-balance')).toHaveAttribute('data-state', 'mismatch');

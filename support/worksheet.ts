@@ -1,15 +1,14 @@
 import { expect, type Page } from '@playwright/test';
-import { type Lesson } from './reference.js';
+import type { Lesson } from './reference.js';
+import { waitForResponse } from './requests.js';
 
 export async function readLessonCatalog(page: Page): Promise<Map<string, Lesson>> {
-  const response = await page.waitForResponse(response =>
-    new URL(response.url()).pathname === '/api/lessons' && response.request().method() === 'GET');
+  const response = await waitForResponse(page, 'GET', '/api/lessons');
   expect(response.status()).toBe(200);
   const lessons: Lesson[] = await response.json();
   return new Map(lessons.map(lesson => [lesson.id, lesson]));
 }
 
 export function waitForExampleCalculation(page: Page, lessonId: string) {
-  return page.waitForResponse(response => new URL(response.url()).pathname === '/api/calculate' &&
-    response.request().method() === 'POST' && response.request().postDataJSON().lessonId === lessonId);
+  return waitForResponse(page, 'POST', '/api/calculate', request => request.postDataJSON().lessonId === lessonId);
 }

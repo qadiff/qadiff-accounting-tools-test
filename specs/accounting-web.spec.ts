@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { attachEvidence } from '../support/evidence.js';
 import { reference, sortedReport } from '../support/reference.js';
 import { readLessonCatalog, waitForExampleCalculation } from '../support/worksheet.js';
+import { clickForResponse } from '../support/requests.js';
 
 interface Statements {
   netIncome: number;
@@ -108,12 +109,7 @@ async function expectStatements(page: Page, statements: Statements & { lines?: S
 }
 
 async function expectRejectedDraft(page: Page, code: string, entryId: string) {
-  const [response] = await Promise.all([
-    page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST',
-    ),
-    page.getByTestId('calculate').click(),
-  ]);
+  const response = await clickForResponse(page.getByTestId('calculate'), 'POST', '/api/calculate');
   expect(response.status()).toBe(422);
   expect(await response.json()).toMatchObject({ code, entryId });
   await expect(page.getByTestId('calculation-error')).toBeVisible();

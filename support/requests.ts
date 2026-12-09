@@ -1,4 +1,4 @@
-import type { APIRequestContext, APIResponse } from '@playwright/test';
+import type { APIRequestContext, APIResponse, Locator, Page, Request } from '@playwright/test';
 
 // Request builders shared by the API-level specs. The pages send the culture in the `Number-Culture` header, so the
 // helpers do too; `cultureCookie` is for the tests of the cookie fallback.
@@ -34,3 +34,13 @@ export const postAllowance = (request: APIRequestContext, entries: object[], all
 
 export const postRate = (request: APIRequestContext, body: { amounts: string[]; percentage: string }, options?: RequestOptions) =>
   request.post('/api/rates/calculate', { ...options, data: body });
+
+export function waitForResponse(page: Page, method: string, path: string, matches?: (request: Request) => boolean) {
+  return page.waitForResponse(response => new URL(response.url()).pathname === path &&
+    response.request().method() === method && (matches?.(response.request()) ?? true));
+}
+
+export async function clickForResponse(button: Locator, method: string, path: string) {
+  const [response] = await Promise.all([waitForResponse(button.page(), method, path), button.click()]);
+  return response;
+}

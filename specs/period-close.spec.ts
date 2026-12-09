@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { addJournalEntry, calculate, fillJournalLines, openLesson } from '../support/journal.js';
 import type { Lesson, WebReport } from '../support/reference.js';
+import { clickForResponse } from '../support/requests.js';
 
 interface ClosedPeriod {
   summaryAccount: string;
@@ -15,12 +16,7 @@ interface ClosedPeriod {
 }
 
 async function closePeriod(page: Page): Promise<ClosedPeriod> {
-  const [response] = await Promise.all([
-    page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/api/close-period' && response.request().method() === 'POST',
-    ),
-    page.getByTestId('close-period').click(),
-  ]);
+  const response = await clickForResponse(page.getByTestId('close-period'), 'POST', '/api/close-period');
   expect(response.status()).toBe(200);
   await expect(page.getByTestId('closing-status')).toHaveText('締切仕訳と翌期首の残高を計算しました。');
   return response.json();

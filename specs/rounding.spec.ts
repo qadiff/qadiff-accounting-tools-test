@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
 import { expect, test, type Page } from '@playwright/test';
+import { clickForResponse } from '../support/requests.js';
 
 const settingsPath = '/api/settings/rounding';
 const defaults = { mode: 'halfAwayFromZero', scale: 4, basis: 'total' };
@@ -9,12 +10,7 @@ async function saveRounding(page: Page, settings: typeof defaults) {
   await page.getByTestId('rounding-mode').selectOption(settings.mode);
   await page.getByTestId('rounding-scale').fill(String(settings.scale));
   await page.getByTestId('rounding-basis').selectOption(settings.basis);
-  const [saved] = await Promise.all([
-    page.waitForResponse(response =>
-      new URL(response.url()).pathname === settingsPath && response.request().method() === 'PUT',
-    ),
-    page.getByTestId('save-rounding').click(),
-  ]);
+  const saved = await clickForResponse(page.getByTestId('save-rounding'), 'PUT', settingsPath);
   expect(saved.ok()).toBe(true);
   const updated: typeof defaults & { revision: number } = await saved.json();
   expect(updated).toMatchObject(settings);
@@ -93,12 +89,7 @@ test('保存した丸め設定を別のブラウザーセッションと採点�
     await checkRateAnswer(rates, '24', '24', true);
 
     await saveRounding(page, { ...defaults, scale: 0 });
-    const [stale] = await Promise.all([
-      rates.waitForResponse(response =>
-        new URL(response.url()).pathname === '/api/rates/exercises/two-lines/check' && response.request().method() === 'POST',
-      ),
-      rates.getByTestId('check-rate-answer').click(),
-    ]);
+    const stale = await clickForResponse(rates.getByTestId('check-rate-answer'), 'POST', '/api/rates/exercises/two-lines/check');
     expect(stale.request().postDataJSON()).toEqual({ answer: '24', revision: lineRevision });
     expect(stale.status()).toBe(409);
     expect(await stale.json()).toMatchObject({ code: 'SETTINGS_CHANGED' });

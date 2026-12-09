@@ -1,12 +1,13 @@
 import { expect, test, type APIRequestContext, type APIResponse, type Page } from '@playwright/test';
 import {
-  languageCookie, languageHeader, postAllowance, postJournal, postRate, postRegister,
+  clickForResponse, languageCookie, languageHeader, postAllowance, postJournal, postRate, postRegister,
 } from '../support/requests.js';
+import { fillCreditSaleAmount } from '../support/journal.js';
 import { japanese } from '../support/language-scan.js';
+import { registerErrors } from '../support/register-errors.js';
 
 // The host writes its messages in the language of the request header `Message-Language`, else the cookie
 // `message-language`, else ja. An unknown name is ignored, not rejected. Codes and ids never change.
-const day = '2026-04-01';
 const invalidAmount = {
   ja: '金額は1円以上の整数を18桁以内で入力してください。',
   en: 'Enter the amount as a whole number of at least 1 yen, with at most 18 digits.',
@@ -21,6 +22,7 @@ type ErrorExpectation = {
   code: string;
   entryId?: string;
   eventId?: string;
+  japanese?: string;
   english?: string;
 };
 type ErrorCase = {
@@ -71,40 +73,9 @@ add('UNKNOWN_WORKSHEET', post('/api/lessons/no-such-lesson/answers', { answers: 
 add('INVALID_ALLOWANCE_RATE', (request, headers) => postAllowance(request, [], '-5', { headers }),
   { status: 400, code: 'INVALID_ALLOWANCE_RATE' });
 
-const asset = { item: 'M', date: day };
-const acquire = { ...asset, id: 'e', kind: 'acquire', amount: '1000', residual: '0', life: 5 };
-const opening = { ...acquire, kind: 'opening', accumulated: '0', periods: 0 };
-const stock = { item: 'A', date: day };
-const bought = { ...stock, id: 'o', kind: 'opening', quantity: '5', amount: '500' };
-const registerCases: [name: string, register: string, events: object[], english?: string][] = [
-  ['receivables invoice amount', 'receivables', [{ id: 'e', date: day, kind: 'invoice', item: 'X-1', party: 'A', amount: '-100' }]],
-  ['payables payment amount', 'payables', [
-    { id: 'o', date: day, kind: 'opening', item: 'X-1', party: 'S', amount: '100' },
-    { id: 'e', date: day, kind: 'payment', item: 'X-1', party: 'S', amount: '-1', offset: 'bank' }]],
-  ['inventory receipt quantity', 'inventory', [{ ...stock, id: 'e', kind: 'receipt', quantity: '-1', amount: '100' }],
-    'Quantity must be greater than 0.'],
-  ['inventory receipt cost', 'inventory', [{ ...stock, id: 'e', kind: 'receipt', quantity: '1', amount: '-100' }]],
-  ['inventory issue quantity', 'inventory', [bought, { ...stock, id: 'e', kind: 'issue', quantity: '-1' }]],
-  ['assets acquisition cost', 'assets', [{ ...acquire, amount: '-1000' }]],
-  ['assets residual value', 'assets', [{ ...acquire, residual: '-1' }]],
-  ['assets useful life', 'assets', [{ ...acquire, life: -5 }], 'Useful life must be a whole number from 1 to 1200.'],
-  ['assets opening accumulated', 'assets', [{ ...opening, accumulated: '-1' }]],
-  ['assets opening periods', 'assets', [{ ...opening, periods: -1 }]],
-  ['assets depreciation periods', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'depreciate', periods: -1 }]],
-  ['assets disposal proceeds', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'dispose', proceeds: '-1' }]],
-  ['assets disposal cost', 'assets', [{ ...acquire, id: 'a' }, { ...asset, id: 'e', kind: 'dispose', amount: '-1', proceeds: '0' }],
-    'Disposed cost must be greater than 0.'],
-  ['minor-unit amount 1,0 at scale 0', 'receivables',
-    [{ id: 'e', date: day, kind: 'invoice', item: 'X-1', party: 'A', amount: '1,0' }],
-    'Amount must be a number with at most 30 integer digits and 0 decimal places.'],
-  ['identifier with a leading space', 'receivables',
-    [{ id: 'e', date: day, kind: 'invoice', item: ' X-1', party: 'A', amount: '100' }],
-    'Item ID must be 1 to 128 characters with no space at either end.'],
-];
-for (const [name, register, events, english] of registerCases) {
-  add(`register ${name}`, (request, headers) => postRegister(
-    request, { register, method: register === 'inventory' ? 'fifo' : undefined, unit: 'JPY', scale: 0, events }, { headers }),
-    { status: 400, code: 'INVALID_REGISTER', eventId: 'e', english });
+for (const { name, data, japanese, english } of registerErrors) {
+  add(`register ${name}`, (request, headers) => postRegister(request, data, { headers }),
+    { status: 400, code: 'INVALID_REGISTER', eventId: 'e', japanese, english });
 }
 
 test.describe('/message-language.js', () => {
@@ -203,9 +174,10 @@ test.describe('error responses in both languages', () => {
       expect(jaMessage).toMatch(japanese);
 
       if (expected) {
-        const { status, english, ...body } = expected;
+        const { status, japanese, english, ...body } = expected;
         expect(en.status()).toBe(status);
         expect(enBody).toMatchObject(body);
+        if (japanese !== undefined) expect({ ...jaBody, message: jaMessage }).toEqual({ ...body, message: japanese });
         if (english !== undefined) expect(enMessage).toBe(english);
       }
     });
@@ -219,10 +191,7 @@ test.describe('error responses in both languages', () => {
 });
 
 test.describe('pages in English', () => {
-  const calculate = (page: Page) => Promise.all([
-    page.waitForResponse(response => new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST'),
-    page.getByTestId('calculate').click(),
-  ]);
+  const calculate = (page: Page) => clickForResponse(page.getByTestId('calculate'), 'POST', '/api/calculate');
 
   test.describe('with the cookie', () => {
     test.beforeEach(async ({ page, baseURL }) => {
@@ -241,7 +210,7 @@ test.describe('pages in English', () => {
       await expect(balance).toHaveText('Check the accounts and amounts');
       await expect(balance).toHaveAttribute('data-state', 'incomplete');
 
-      const [response] = await calculate(page);
+      const response = await calculate(page);
       expect(response.status()).toBe(400);
       expect(response.request().headers()['message-language']).toBe('en');
       expect(await messageOf(response)).toBe(invalidAmount.en);
@@ -254,11 +223,9 @@ test.describe('pages in English', () => {
       const entry = page.getByTestId('entry-0');
       await expect(entry.locator('.entry-balance')).toHaveAttribute('data-state', 'balanced');
       await page.context().addCookies([{ name: 'message-language', value: 'ja', url: baseURL! }]);
-      const totals = page.waitForRequest(request => new URL(request.url()).pathname === '/api/journal/totals' &&
-        request.postData()?.includes('"-120000"') === true);
-      await entry.getByTestId('amount-1').fill('-120000');
-      expect((await totals).headers()['message-language']).toBe('en');
-      const [response] = await calculate(page);
+      const totals = await fillCreditSaleAmount(page, '-120000');
+      expect(totals.headers()['message-language']).toBe('en');
+      const response = await calculate(page);
       expect(response.request().headers()['message-language']).toBe('en');
       expect(await messageOf(response)).toBe(invalidAmount.en);
       await expect(page.getByTestId('calculation-error')).toHaveText(invalidAmount.en);
@@ -293,7 +260,7 @@ test.describe('pages in English', () => {
     await expect(entry.locator('.entry-balance')).toHaveText('借方 120,000 ／ 貸方 120,000');
     await entry.getByTestId('amount-1').fill('-120000');
     await expect(entry.locator('.entry-balance')).toHaveText('科目と金額を確認してください');
-    const [response] = await calculate(page);
+    const response = await calculate(page);
     expect(response.request().headers()['message-language']).toBe('ja');
     await expect(page.getByTestId('calculation-error')).toHaveText(invalidAmount.ja);
   });

@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Activity, WebReport } from './reference.js';
+import { clickForResponse } from './requests.js';
 
 export type JournalLine = [
   account: string,
@@ -37,15 +38,23 @@ export async function fillJournalLines(entry: Locator, lines: JournalLine[]) {
   }
 }
 
+// The credit-sale example has one entry and its credit is the second line.
+export async function fillCreditSaleAmount(page: Page, amount: string) {
+  const [totals] = await Promise.all([
+    page.waitForRequest(request => {
+      if (new URL(request.url()).pathname !== '/api/journal/totals' || request.method() !== 'POST') return false;
+      const entry = request.postDataJSON()?.entries?.[0];
+      return entry?.id === 'sale' && entry.lines?.[1]?.amount === amount;
+    }),
+    page.getByTestId('entry-0').getByTestId('amount-1').fill(amount),
+  ]);
+  return totals;
+}
+
 export async function calculate(page: Page, lessonId: string, entryCount?: number): Promise<WebReport> {
   const button = page.getByTestId('calculate');
   await expect(button).toBeEnabled();
-  const [response] = await Promise.all([
-    page.waitForResponse(response =>
-      new URL(response.url()).pathname === '/api/calculate' && response.request().method() === 'POST',
-    ),
-    button.click(),
-  ]);
+  const response = await clickForResponse(button, 'POST', '/api/calculate');
   expect(response.status()).toBe(200);
   const request = response.request().postDataJSON();
   expect(request).toMatchObject({ lessonId });
