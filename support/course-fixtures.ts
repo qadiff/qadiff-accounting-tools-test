@@ -9,6 +9,7 @@ export interface ExpectedLesson {
   operating: string;
   investing: string;
   financing: string;
+  initialMatchesExample?: boolean;
   balances?: Record<string, string>;
   answers: Record<string, string>;
   /** The English of each choice question's correct option, read and checked against the Japanese answer. */

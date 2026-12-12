@@ -767,6 +767,7 @@
     }
   },
   "g3-bad-debt-allowance-reversal": {
+    "initialMatchesExample": false,
     "netIncome": "0",
     "assets": "115500",
     "liabilities": "0",

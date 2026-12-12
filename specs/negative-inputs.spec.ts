@@ -42,6 +42,29 @@ test('合計の途中計算は負の金額の仕訳を未完成として返す',
   expect(await response.json()).toEqual({ totals: [], incomplete: ['sale'] });
 });
 
+test('仕訳APIは貸借と活動区分に指定された文字列だけを受け付ける', async ({ request }) => {
+  const cash = { account: 'cash', side: 'debit', amount: '120000', activity: 'operating' };
+  const sale = { account: 'sales', side: 'credit', amount: '120000', activity: null };
+  const calculate = (lines: object[]) => request.post('/api/calculate', {
+    data: { lessonId: 'credit-sale', entries: [{ id: 'sale', memo: '', lines }] },
+  });
+  await expect(await calculate([cash, sale])).toBeOK();
+  for (const side of ['debit,credit', 'Credit', ' credit ', '1', 1, null]) {
+    await test.step(`貸借 ${JSON.stringify(side)}`, async () => {
+      const response = await calculate([cash, { ...sale, side }]);
+      expect(response.status(), await response.text()).toBe(400);
+      expect(await response.json()).toMatchObject({ code: 'INVALID_JSON' });
+    });
+  }
+  for (const activity of ['operating,investing', 'Operating', ' operating ', '0', 0]) {
+    await test.step(`活動区分 ${JSON.stringify(activity)}`, async () => {
+      const response = await calculate([{ ...cash, activity }, sale]);
+      expect(response.status(), await response.text()).toBe(400);
+      expect(await response.json()).toMatchObject({ code: 'INVALID_JSON' });
+    });
+  }
+});
+
 test('台帳APIは言語を指定しないと日本語で入力エラーを返す', async ({ request }) => {
   const response = await postRegister(request, badReceiptQuantity.data);
   expect(response.status(), await response.text()).toBe(400);

@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { addJournalEntry, calculate, fillJournalLines, openLesson } from '../support/journal.js';
 import type { Lesson, WebReport } from '../support/reference.js';
-import { clickForResponse } from '../support/requests.js';
+import { allowanceLesson, clickForResponse, postAllowance } from '../support/requests.js';
 
 interface ClosedPeriod {
   summaryAccount: string;
@@ -20,6 +20,14 @@ async function closePeriod(page: Page): Promise<ClosedPeriod> {
   expect(response.status()).toBe(200);
   await expect(page.getByTestId('closing-status')).toHaveText('締切仕訳と翌期首の残高を計算しました。');
   return response.json();
+}
+
+async function downloadRecord(page: Page) {
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('download-period').click(),
+  ]);
+  return JSON.parse(await readFile(await download.path(), 'utf8'));
 }
 
 test('締切前の3表を保持し、締切済み元帳と次期の実残高をつなぐ', async ({ page }) => {
@@ -62,11 +70,11 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
   await expect(page.getByTestId('cs-closing-cash')).toHaveText('68,800');
   await expect(page.getByTestId('add-entry')).toBeDisabled();
 
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByTestId('download-period').click(),
-  ]);
-  const downloaded = JSON.parse(await readFile(await download.path(), 'utf8'));
+  await page.reload();
+  await expect(page.getByTestId('period-label')).toHaveText('第1期 · 締切済み');
+  await expect(page.getByTestId('add-entry')).toBeDisabled();
+  await expect(page.getByTestId('pl-net-income')).toHaveText('7,800');
+  const downloaded = await downloadRecord(page);
   expect(downloaded).toMatchObject({
     period: 1,
     numberCulture: 'ja-JP',
@@ -76,6 +84,8 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
   expect(downloaded.result).toEqual(record);
 
   await page.getByTestId('start-next-period').click();
+  await expect(page.getByTestId('period-label')).toHaveText('第2期 · 入力中');
+  await page.reload();
   await expect(page.getByTestId('period-label')).toHaveText('第2期 · 入力中');
   await expect(page.getByTestId('pl-net-income')).toHaveText('0');
   await expect(page.locator('#opening-table').getByRole('row', { name: /繰越利益剰余金.*貸方.*13,800/ })).toBeVisible();
@@ -89,12 +99,70 @@ test('締切前の3表を保持し、締切済み元帳と次期の実残高を�
   await expect(page.getByTestId('cs-closing-cash')).toHaveText('70,800');
   const next = await closePeriod(page);
   expect(next.nextOpening).toContainEqual({ account: 'retained', side: 'credit', amount: '15800' });
+  await page.reload();
+  await expect(page.getByTestId('period-label')).toHaveText('第2期 · 締切済み');
+  await expect(page.getByTestId('entry-0').getByTestId('amount-0')).toHaveValue('2000');
+  await expect(page.getByTestId('entry-0').getByTestId('amount-0')).toBeDisabled();
   await page.getByTestId('closed-period').selectOption('0');
   await expect(page.getByTestId('next-opening').getByRole('row', { name: /繰越利益剰余金.*13,800/ })).toBeVisible();
+  expect(await downloadRecord(page)).toEqual(downloaded);
+});
+
+test('締切済みの仕訳は数値書式が変更されても再解釈せず、再開操作は教材単位に限る', async ({ page, baseURL }) => {
+  await openLesson(page, allowanceLesson);
+  await closePeriod(page);
+  await openLesson(page, 'credit-sale');
+  const entry = page.getByTestId('entry-0');
+  await entry.getByTestId('amount-1').fill('120,000');
+  await closePeriod(page);
+  await page.context().addCookies([{ name: 'number-culture', value: 'de-DE', url: baseURL! }]);
+  await page.reload();
+  await expect(entry.getByTestId('amount-1')).toHaveValue('120,000');
+  await expect(entry.locator('.entry-balance')).toHaveText('借方 120.000 ／ 貸方 120.000');
+  expect((await downloadRecord(page)).numberCulture).toBe('ja-JP');
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.getByTestId('restart-lesson').click();
+  await expect(page.getByTestId('add-entry')).toBeDisabled();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByTestId('restart-lesson').click();
+  await page.reload();
+  await expect(page.getByTestId('period-label')).toHaveText('第1期 · 入力中');
+  await expect(page.getByTestId('add-entry')).toBeEnabled();
+  await expect(page.getByTestId('download-period')).toBeHidden();
+  await openLesson(page, allowanceLesson);
+  await expect(page.getByTestId('period-label')).toHaveText('第1期 · 締切済み');
+});
+
+test('タブの保存領域が使えなくても締切結果の表示とダウンロードを続けられる', async ({ page }) => {
+  await page.addInitScript(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Storage full', 'QuotaExceededError'); };
+  });
+  await openLesson(page, 'credit-sale');
+  const result = await closePeriod(page);
+  await expect(page.locator('#period-storage-warning')).toBeVisible();
+  await expect(page.getByTestId('add-entry')).toBeDisabled();
+  expect((await downloadRecord(page)).result).toEqual(result);
+});
+
+test('壊れた締切記録は警告を出し、初期仕訳から再度締め切れる', async ({ page }) => {
+  await openLesson(page, 'credit-sale');
+  await closePeriod(page);
+  await page.evaluate(() => {
+    const key = Object.keys(sessionStorage).find(name => name.endsWith(':credit-sale'))!;
+    sessionStorage.setItem(key, '{');
+  });
+  await page.reload();
+  await expect(page.locator('#period-storage-warning')).toBeVisible();
+  await expect(page.getByTestId('period-label')).toHaveText('第1期 · 入力中');
+  await expect(page.getByTestId('pl-net-income')).toHaveText('120,000');
+  await closePeriod(page);
+  await page.reload();
+  await expect(page.getByTestId('period-label')).toHaveText('第1期 · 締切済み');
+  await expect(page.locator('#period-storage-warning')).toBeHidden();
 });
 
 test('貸倒引当金を戻し入れ、整理前後・締切後・翌期首まで計算する', async ({ page }) => {
-  await openLesson(page, 'g3-bad-debt-allowance-reversal');
+  await openLesson(page, allowanceLesson);
   await expect(page.getByTestId('calculation-status')).toHaveText('3表を更新しました。');
   const percentage = page.getByTestId('allowance-rate');
   const calculate = page.getByTestId('calculate-allowance');
@@ -106,8 +174,8 @@ test('貸倒引当金を戻し入れ、整理前後・締切後・翌期首ま�
   await expect(page.getByTestId('allowance-increase')).toHaveText('300');
   await expect(page.getByTestId('allowance-proposal').getByRole('row', { name: /貸倒引当金繰入.*300/ })).toBeVisible();
 
-  await percentage.fill('2.5');
-  await calculate.click();
+  await percentage.fill('2.50');
+  const proposal = await (await clickForResponse(calculate, 'POST', '/api/adjust-allowance')).json();
   await expect(page.getByTestId('allowance-receivables')).toHaveText('80,000');
   await expect(page.getByTestId('allowance-existing')).toHaveText('4,500');
   await expect(page.getByTestId('allowance-required')).toHaveText('2,000');
@@ -129,9 +197,55 @@ test('貸倒引当金を戻し入れ、整理前後・締切後・翌期首ま�
     cashFlow: { operating: '20000', closingCash: '40000' },
   });
   expect(record.closed.carryForward).not.toContainEqual(expect.objectContaining({ account: 'allowance-reversal' }));
+  await page.reload();
+  await expect(percentage).toHaveValue('2.50');
+  await expect(percentage).toBeDisabled();
+  const saved = await downloadRecord(page);
+  expect(saved.allowanceAdjustments).toEqual([{ allowanceRate: '2.50', ...proposal }]);
+  expect(saved.allowanceAdjustments[0]).toMatchObject({
+    entry: { id: saved.input.entries[1].id }, roundingRevision: expect.any(Number),
+    rateInput: { amount: '80000', rounding: { mode: expect.any(String), scale: 0 } },
+    rateResult: { amount: '2000', exactNumerator: expect.any(String), exactDenominator: expect.any(String) },
+  });
   await page.getByTestId('start-next-period').click();
   await expect(page.locator('#opening-table').getByRole('row', { name: /貸倒引当金.*貸方.*2,000/ })).toBeVisible();
   await expect(page.getByTestId('pl-net-income')).toHaveText('0');
+});
+
+test('仕訳案の削除で根拠も除き、採用後の手修正は元の計算と分けて記録する', async ({ page }) => {
+  await openLesson(page, allowanceLesson);
+  const rate = page.getByTestId('allowance-rate');
+  const entry = page.getByTestId('entry-1');
+  for (const text of ['6', '2.5']) {
+    await rate.fill(text);
+    await page.getByTestId('calculate-allowance').click();
+    await page.getByTestId('apply-allowance').click();
+    if (text === '6') await entry.getByTestId('remove-entry').click();
+  }
+  await entry.getByTestId('amount-0').fill('2400');
+  await entry.getByTestId('amount-1').fill('2400');
+  await closePeriod(page);
+  const saved = await downloadRecord(page);
+  expect(saved.allowanceAdjustments).toHaveLength(1);
+  expect(saved.allowanceAdjustments[0].entry.lines[0].amount).toBe('2500');
+  expect(saved.input.entries[1].lines[0].amount).toBe('2400');
+});
+
+test('貸倒引当金の調整額が0円でも現金振替の片側だけの指定を拒否する', async ({ request }) => {
+  const collection = (activity: string) => ({ id: 'collection', memo: '', lines: [
+    { account: 'cash', side: 'debit', amount: '20000', activity },
+    { account: 'ar', side: 'credit', amount: '20000' },
+  ] });
+  for (const rate of ['5.625', '2.5']) {
+    const invalid = await postAllowance(request, [collection('transfer')], rate);
+    expect(invalid.status()).toBe(422);
+    expect(await invalid.json()).toMatchObject({ code: 'CASH_TRANSFER_UNBALANCED', entryId: 'collection' });
+  }
+  const valid = await postAllowance(request, [collection('operating')], '5.625');
+  await expect(valid).toBeOK();
+  const result = await valid.json();
+  expect(result).toMatchObject({ required: '4500', increase: '0', reversal: '0' });
+  expect(result).not.toHaveProperty('entry');
 });
 
 test('貸倒引当金の残高がない期首では既存額を0として補充し、桁の大きい売掛金もCoreで計算する', async ({ request }) => {

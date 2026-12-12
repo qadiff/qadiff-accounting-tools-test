@@ -148,11 +148,16 @@ test('設定APIは範囲外の精度と未対応の丸め方法を拒否する',
     { update: { scale: -1 }, code: 'INVALID_ROUNDING_SETTINGS' },
     { update: { scale: 19 }, code: 'INVALID_ROUNDING_SETTINGS' },
     { update: { mode: 'unknown' }, code: 'INVALID_JSON' },
+    { update: { mode: 'ceiling, towardZero' }, code: 'INVALID_JSON' },
+    { update: { mode: 'HalfAwayFromZero' }, code: 'INVALID_JSON' },
+    { update: { mode: ' halfAwayFromZero ' }, code: 'INVALID_JSON' },
+    { update: { mode: '4' }, code: 'INVALID_JSON' },
+    { update: { mode: 4 }, code: 'INVALID_JSON' },
     { update: { basis: 'unknown' }, code: 'INVALID_ROUNDING_SETTINGS' },
   ];
   for (const { update, code } of invalidSettings) {
     const response = await request.put(settingsPath, { data: { ...same, ...update } });
-    expect(response.status()).toBe(400);
+    expect(response.status(), await response.text()).toBe(400);
     expect(await response.json()).toMatchObject({ code });
   }
   const after = await request.get(settingsPath);

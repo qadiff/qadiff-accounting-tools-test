@@ -162,6 +162,20 @@ test.describe('reading amounts', () => {
     expect((await send('2.12345')).status()).toBe(400);
   });
 
+  test('the 128-character limit applies to each typed amount and percentage', async ({ request }) => {
+    const amount = '1' + '0'.repeat(127);
+    const percentage = '0'.repeat(125) + '100';
+    const valid = await postRate(request, { amounts: [amount, '1'], percentage });
+    await expect(valid).toBeOK();
+    expect((await valid.json()).amounts).toEqual([amount, '1']);
+    for (const [value, rate, code] of [[amount + '0', percentage, 'INVALID_AMOUNT'],
+      [amount, '0' + percentage, 'INVALID_PERCENTAGE']]) {
+      const invalid = await postRate(request, { amounts: [value], percentage: rate });
+      expect(invalid.status()).toBe(400);
+      expect(await invalid.json()).toMatchObject({ code });
+    }
+  });
+
   test('the response echoes amounts and percentage as canonical decimal text', async ({ request }) => {
     const response = await postRate(
       request, { amounts: ['1.234,5', '12.320'], percentage: '2,12345' }, cultureHeader('de-DE'));
@@ -183,11 +197,27 @@ test.describe('which culture a request is read in', () => {
     expect(await status(request, { headers: { 'Number-Culture': 'ja-JP', cookie: 'number-culture=de-DE' } })).toBe(400);
   });
 
-  test('an unknown header is refused with 409, so the page reloads instead of being read in another culture', async ({ request }) => {
+  test('an unknown header is refused with 409', async ({ request }) => {
     const response = await postRate(request, { amounts: ['1.234,5'], percentage: '10' },
       { headers: { 'Number-Culture': 'xx-XX', cookie: 'number-culture=de-DE' } });
     expect(response.status()).toBe(409);
     expect(await response.json()).toMatchObject(unknownCulture);
+  });
+
+  test('reloads the new culture without resubmitting the old amounts', async ({ page, baseURL }) => {
+    await page.goto('/rates.html');
+    const percentage = page.getByTestId('rate-percentage');
+    await percentage.fill('1.23');
+    await page.context().addCookies([{ name: 'number-culture', value: 'de-DE', url: baseURL! }]);
+    let submissions = 0;
+    await page.route('**/api/rates/calculate', route => {
+      submissions++;
+      return route.continue({ headers: { ...route.request().headers(), 'number-culture': 'xx-XX' } });
+    });
+    await Promise.all([page.waitForEvent('load'), page.getByTestId('calculate-rate').click()]);
+    await expect(percentage).toHaveValue('2,12345');
+    await expect(page.getByTestId('calculate-rate')).toBeEnabled();
+    expect(submissions).toBe(1);
   });
 });
 

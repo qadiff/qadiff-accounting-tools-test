@@ -154,7 +154,7 @@ for (const [id, expected] of expectedLessons) {
     if (!lesson) throw new Error('Missing lesson ' + id);
     expectGolden(report, expected);
     const actual = sortedReport(report);
-    const referenceReport = reference(lesson);
+    const referenceReport = { ...reference(lesson), matchesExample: expected.initialMatchesExample ?? true };
     expect(actual).toEqual(referenceReport);
     await expect(page.getByTestId('pl-net-income')).toHaveText(format(expected.netIncome));
     await page.getByTestId('tab-bs').click();
