@@ -30,6 +30,54 @@ async function downloadRecord(page: Page) {
   return JSON.parse(await readFile(await download.path(), 'utf8'));
 }
 
+test('問題文から求めた整理前後の残高を初期仕訳の締切結果と照合する', async ({ request }) => {
+  const response = await request.get('/api/lessons');
+  await expect(response).toBeOK();
+  const catalog: Lesson[] = await response.json();
+  const balances = [
+    // Lesson, account, signed balances before and after adjustment.
+    ['depreciation', 'accumulated-depreciation', '0', '-60000'],
+    ['bad-debt-allowance', 'bad-debt-allowance', '-2000', '-5000'],
+    ['g3-allowance-estimate', 'allowance', '-1200', '-3000'],
+    ['g3-three-account-inventory', 'purchases', '43000', '40000'],
+    ['g3-corporate-tax-settlement', 'income-tax-payable', '0', '-26600'],
+    ['g3-supplies-at-close', 'communications', '6400', '4650'],
+    ['g3-accrued-income-expenses', 'interest-expense', '0', '6000'],
+    ['g2c-closing-reports', 'wages-payable', '0', '-6000'],
+    ['g2c-bank-reconciliation', 'bank', '100000', '102500'],
+    ['g2c-midyear-equipment-sale', 'depreciation', '20000', '20000'],
+    ['g2i-material-stocktake', 'materials', '5760', '5400'],
+    ['g1r-equity-method', 'associate-investment', '57300', '73500'],
+  ];
+  for (const [lessonId, account, before, after] of balances) {
+    const lesson = catalog.find(item => item.id === lessonId)!;
+    const close = await request.post('/api/close-period', {
+      data: { lessonId, entries: lesson.entries, closingAccount: lesson.closingAccount },
+    });
+    await expect(close).toBeOK();
+    const { unadjusted, adjusted }: ClosedPeriod = await close.json();
+    const balance = (ledger: WebReport['ledger']) => ledger.rows.find(row => row.account === account)?.closing ?? '0';
+    expect([balance(unadjusted), balance(adjusted)], lessonId).toEqual([before, after]);
+  }
+});
+
+test('貸倒引当金の差額は精算表の修正記入に入り、整理の指定を外すと照合に失敗する', async ({ page }) => {
+  const lessonId = 'g3-allowance-estimate';
+  await openLesson(page, lessonId);
+  const flag = page.getByTestId('entry-0').getByTestId('adjusting-entry');
+  await expect(flag).toBeChecked();
+  await page.getByTestId('show-workpaper').click();
+  const row = page.locator('#workpaper-table').getByRole('row').filter({
+    has: page.getByRole('rowheader', { name: '貸倒引当金', exact: true }),
+  });
+  await expect(row.getByRole('cell')).toHaveText(['0', '1,200', '0', '1,800', '0', '0', '0', '3,000']);
+  await flag.uncheck();
+  expect((await calculate(page, lessonId)).matchesExample).toBe(false);
+  await expect(page.getByTestId('show-workpaper')).toBeHidden();
+  await flag.check();
+  expect((await calculate(page, lessonId)).matchesExample).toBe(true);
+});
+
 test('締切前の3表を保持し、締切済み元帳と次期の実残高をつなぐ', async ({ page }) => {
   const lessonId = 'g3-closing-and-carryforward';
   await page.setViewportSize({ width: 390, height: 844 });
@@ -144,20 +192,69 @@ test('タブの保存領域が使えなくても締切結果の表示とダウ�
   expect((await downloadRecord(page)).result).toEqual(result);
 });
 
-test('壊れた締切記録は警告を出し、初期仕訳から再度締め切れる', async ({ page }) => {
+test('締切に失敗した仕訳を直すとエラーが消え、再計算と締切をやり直せる', async ({ page }) => {
   await openLesson(page, 'credit-sale');
+  const credit = page.getByTestId('entry-0').getByTestId('amount-1');
+  const status = page.getByTestId('closing-status');
+  await credit.fill('110000');
+  const response = await clickForResponse(page.getByTestId('close-period'), 'POST', '/api/close-period');
+  expect(response.status()).toBe(422);
+  const { message } = await response.json();
+  await expect(status).toHaveText(message);
+  await credit.fill('120000');
+  await expect(status).toBeEmpty();
+  await calculate(page, 'credit-sale');
+  await expect(status).toBeEmpty();
   await closePeriod(page);
+});
+
+for (const damage of ['JSON構文エラー', '締切後の元帳なし', '資産明細なし', '参照先の仕訳なし']) {
+  test(`壊れた締切記録（${damage}）は警告を出し、初期仕訳から再度締め切れる`, async ({ page }) => {
+    await openLesson(page, 'credit-sale');
+    await closePeriod(page);
+    await page.evaluate(damage => {
+      const key = Object.keys(sessionStorage).find(name => name.endsWith(':credit-sale'))!;
+      const saved = JSON.parse(sessionStorage.getItem(key)!);
+      const { result } = saved.history[0];
+      if (damage === '締切後の元帳なし') delete result.closed;
+      if (damage === '資産明細なし') delete result.statements.balanceSheet.assets.lines;
+      if (damage === '参照先の仕訳なし') {
+        result.accountLedgers.find((book: { lines: unknown[] }) => book.lines.length).lines[0].entry = 'missing';
+      }
+      sessionStorage.setItem(key, damage === 'JSON構文エラー' ? '{' : JSON.stringify(saved));
+    }, damage);
+    await page.reload();
+    await expect(page.locator('#period-storage-warning')).toBeVisible();
+    await expect(page.getByTestId('period-label')).toHaveText('第1期 · 入力中');
+    await expect(page.getByTestId('pl-net-income')).toHaveText('120,000');
+    await closePeriod(page);
+    await page.reload();
+    await expect(page.getByTestId('period-label')).toHaveText('第1期 · 締切済み');
+    await expect(page.locator('#period-storage-warning')).toBeHidden();
+  });
+}
+
+test('途中の締切記録が壊れていたら、直前までの連続した記録を残す', async ({ page }) => {
+  await openLesson(page, 'credit-sale');
+  const first = await closePeriod(page);
+  for (let period = 2; period <= 3; period++) {
+    await page.getByTestId('start-next-period').click();
+    await closePeriod(page);
+  }
   await page.evaluate(() => {
     const key = Object.keys(sessionStorage).find(name => name.endsWith(':credit-sale'))!;
-    sessionStorage.setItem(key, '{');
+    const saved = JSON.parse(sessionStorage.getItem(key)!);
+    delete saved.history[1].result.closed.rows;
+    sessionStorage.setItem(key, JSON.stringify(saved));
   });
   await page.reload();
   await expect(page.locator('#period-storage-warning')).toBeVisible();
-  await expect(page.getByTestId('period-label')).toHaveText('第1期 · 入力中');
-  await expect(page.getByTestId('pl-net-income')).toHaveText('120,000');
-  await closePeriod(page);
-  await page.reload();
   await expect(page.getByTestId('period-label')).toHaveText('第1期 · 締切済み');
+  await expect(page.getByTestId('closed-period').locator('option')).toHaveCount(1);
+  expect((await downloadRecord(page)).result).toEqual(first);
+  await page.getByTestId('start-next-period').click();
+  await page.reload();
+  await expect(page.getByTestId('period-label')).toHaveText('第2期 · 入力中');
   await expect(page.locator('#period-storage-warning')).toBeHidden();
 });
 

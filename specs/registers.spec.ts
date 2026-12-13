@@ -134,6 +134,20 @@ test('conserves FIFO and moving-average value across partial issues and receipts
   expect(fifo.movements[5].allocations).toEqual([{ receiptId: 'buy', quantity: '2', amount: '200' }]);
 });
 
+test('keeps a zero-cost issue in movements and dates later drafts by event id', async ({ request }) => {
+  const result = await calculate(request, {
+    register: 'inventory', method: 'fifo', unit: 'JPY', scale: 0, events: [
+      { item: 'A', date: '2026-04-01', id: 'open', kind: 'opening', quantity: '2', amount: '1' },
+      { item: 'A', date: '2026-04-02', id: 'first', kind: 'issue', quantity: '1' },
+      { item: 'A', date: '2026-04-03', id: 'second', kind: 'issue', quantity: '1' },
+      { item: 'A', date: '2026-04-04', id: 'buy', kind: 'receipt', quantity: '1', amount: '100' },
+    ],
+  });
+  expect(result.movements[2]).toMatchObject({ id: 'second', date: '2026-04-03', quantity: '1', amount: '0' });
+  expect(result.drafts).toMatchObject([{ id: 'first', date: '2026-04-02' }, { id: 'buy', date: '2026-04-04' }]);
+  expect(result.balances).toMatchObject([{ item: 'A', quantity: '1', amount: '100' }]);
+});
+
 test('runs straight-line depreciation and partial and full disposals through real Core', async ({ request }) => {
   const a = { item: 'A', date: '2026-04-01' };
   const b = { item: 'B', date: '2026-04-01' };

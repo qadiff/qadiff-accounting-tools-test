@@ -91,6 +91,11 @@ test('2026年度の出題論点・教材・独立期待値が相互に対応す�
   expect(coverage.edition).toBe('2026年度');
   expect(coverage.sourceUrl).toBe('https://www.kentei.ne.jp/bookkeeping/exam-list');
   expect(coverage.lessonCount).toBe(lessons.length);
+  const adjustments = JSON.parse(readFileSync(new URL('../fixtures/adjustments.json', import.meta.url), 'utf8'));
+  const adjustedLessons = lessons.map(lesson => [
+    lesson.id, lesson.entries.filter(entry => entry.isAdjustment).map(entry => entry.id),
+  ] as const).filter(([, ids]) => ids.length);
+  expect(Object.fromEntries(adjustedLessons)).toEqual(adjustments);
   expect(new Set(coverage.topics.map(topic => topic.id)).size).toBe(coverage.topics.length);
   const missingRows = requiredRows.flatMap(course => {
     const scoped = coverage.topics.filter(topic => topic.grade === course.grade && topic.category === course.category);
@@ -154,8 +159,11 @@ for (const [id, expected] of expectedLessons) {
     if (!lesson) throw new Error('Missing lesson ' + id);
     expectGolden(report, expected);
     const actual = sortedReport(report);
-    const referenceReport = { ...reference(lesson), matchesExample: expected.initialMatchesExample ?? true };
+    const referenceReport = reference(lesson);
+    referenceReport.matchesExample = expected.initialMatchesExample ?? referenceReport.matchesExample;
     expect(actual).toEqual(referenceReport);
+    if (!lesson.accounts.length) await expect(page.getByTestId('check-example')).toBeHidden();
+    if (id === 'g2c-debt-guarantee') await expect(page.getByTestId('check-example')).toBeVisible();
     await expect(page.getByTestId('pl-net-income')).toHaveText(format(expected.netIncome));
     await page.getByTestId('tab-bs').click();
     await expect(page.getByTestId('bs-assets')).toHaveText(format(expected.assets));

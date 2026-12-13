@@ -121,6 +121,10 @@ const exercises: Case[] = [
   {
     id: 'g2c-equity-rollforward',
     source: { table: '当期の取引（円）', row: /配当.*14,500を配当とする決議.*10,000を支払/ },
+    workpaper: {
+      adjusting: [6], account: 'その他有価証券評価差額金',
+      amounts: ['0', '6,600', '1,900', '0', '0', '0', '0', '4,700'],
+    },
     entries: [
       [debit('bank', 36_000, 'financing'), credit('capital', 24_000), credit('share-premium', 12_000)],
       [debit('earnings', 14_500), credit('dividend-payable', 14_500)],

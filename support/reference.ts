@@ -16,6 +16,7 @@ export interface Lesson {
   category: string;
   topicIds?: string[];
   accounts: { id: string; name: string; kind: AccountKind }[];
+  closingAccount?: string;
   opening: Posting[];
   entries: { id: string; memo: string; lines: Posting[]; isAdjustment?: boolean }[];
   guide?: { profitAndLoss: string; balanceSheet: string; cashFlow: string; tryIt: string };
@@ -226,7 +227,7 @@ export function reference(lesson: Lesson): WebReport {
       carryForward: rows.filter(row => row.closing !== 0n).map(row =>
         ({ account: row.account, unit: 'JPY', amount: String(row.closing) })),
     },
-    matchesExample: true,
+    matchesExample: lesson.accounts.length > 0,
     worksheet,
     accountLedgers,
     entryTotals,

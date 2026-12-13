@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { request as httpRequest } from 'node:http';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIResponse, type Page } from '@playwright/test';
 import { clickForResponse } from '../support/requests.js';
 
 const settingsPath = '/api/settings/rounding';
@@ -88,17 +88,27 @@ test('保存した丸め設定を別のブラウザーセッションと採点�
     await rates.getByTestId('rate-exercise').selectOption('two-lines');
     await checkRateAnswer(rates, '24', '24', true);
 
-    await saveRounding(page, { ...defaults, scale: 0 });
+    const totalRevision = await saveRounding(page, { ...defaults, scale: 0 });
     const stale = await clickForResponse(rates.getByTestId('check-rate-answer'), 'POST', '/api/rates/exercises/two-lines/check');
     expect(stale.request().postDataJSON()).toEqual({ answer: '24', revision: lineRevision });
     expect(stale.status()).toBe(409);
     expect(await stale.json()).toMatchObject({ code: 'SETTINGS_CHANGED' });
     await expect(rates.getByText('丸め設定が変更されました。最新の設定で解き直してください。', { exact: true })).toBeVisible();
+    await expect(rates.getByTestId('rate-result')).toBeHidden();
+    await expect(rates.getByTestId('download-rate')).toBeHidden();
     await expect(rates.getByTestId('rate-answer-result')).toBeHidden();
     await expect(rates.getByTestId('rate-answer')).toHaveValue('');
     await checkRateAnswer(rates, '25', '25', true);
-    await rates.reload();
     await calculateRate(rates, ['123', '123'], '10', '25');
+    const [download] = await Promise.all([
+      rates.waitForEvent('download'),
+      rates.getByTestId('download-rate').click(),
+    ]);
+    expect(JSON.parse(await readFile(await download.path(), 'utf8'))).toMatchObject({
+      settings: { basis: 'total', revision: totalRevision },
+      result: { amount: '25', scale: 0 },
+    });
+    await rates.reload();
 
     // 124.9995 × 0.1 = 12.49995. Direct rounding gives 12. Rounding through 12.5000 would give 13.
     await calculateRate(rates, ['124.9995'], '10', '12');
@@ -133,6 +143,50 @@ test('保存した丸め設定を別のブラウザーセッションと採点�
       anotherSession.close(),
     ]);
     await expect(restore).toBeOK();
+  }
+});
+
+test('設定を読み直した後に届く旧版の計算結果は表示しない', async ({ page, request }) => {
+  const oldCalculation = Promise.withResolvers<APIResponse>();
+  const releaseCalculation = Promise.withResolvers<void>();
+  await page.route('**/api/rates/calculate', async route => {
+    const response = await route.fetch();
+    oldCalculation.resolve(response);
+    await releaseCalculation.promise;
+    await route.fulfill({ response });
+  }, { times: 1 });
+
+  try {
+    await expect(await request.put(settingsPath, { data: { ...defaults, scale: 0, basis: 'line' } })).toBeOK();
+    await page.goto('/rates.html');
+    await page.getByTestId('rate-amounts').fill('123\n123');
+    await page.getByTestId('rate-percentage').fill('10');
+    await page.getByTestId('calculate-rate').click();
+    const oldResponse = await oldCalculation.promise;
+    await expect(oldResponse).toBeOK();
+    expect(await oldResponse.json()).toMatchObject({
+      settings: { basis: 'line' },
+      result: { amount: '24', scale: 0 },
+    });
+
+    await expect(await request.put(settingsPath, { data: { ...defaults, scale: 0 } })).toBeOK();
+    await page.getByTestId('rate-exercise').selectOption('two-lines');
+    await page.getByTestId('rate-answer').fill('24');
+    const stale = await clickForResponse(page.getByTestId('check-rate-answer'), 'POST', '/api/rates/exercises/two-lines/check');
+    expect(stale.status()).toBe(409);
+    await expect(page.getByTestId('rate-settings')).toContainText('合計後');
+    await checkRateAnswer(page, '25', '25', true);
+
+    releaseCalculation.resolve();
+    await expect(page.getByTestId('calculate-rate')).toBeEnabled();
+    await expect(page.getByTestId('rate-settings')).toContainText('合計後');
+    await expect(page.getByTestId('rate-expected')).toBeVisible();
+    await expect(page.getByTestId('rate-result')).toBeHidden();
+    await expect(page.getByTestId('download-rate')).toBeHidden();
+    await calculateRate(page, ['123', '123'], '10', '25');
+  } finally {
+    releaseCalculation.resolve();
+    await expect(await request.put(settingsPath, { data: defaults })).toBeOK();
   }
 });
 
